@@ -1083,3 +1083,7 @@ Heavy Connect calls (Generate*/Translate/Transcribe/Ocr*) pass `src/admission.rs
 ## 2026-11-30 引っ越し用メモ(受付制御・x-tenant) / Move memo (admission control, x-tenant)
 **日本語**: 実装は `src/admission.rs`・`src/connect.rs`・`src/main.rs`(`c0a0783`)。VPS反映はバックアップ付き(旧バイナリは `*.before-*`)。未了: 新しい呼び出し側の実トラフィック観測、open-english の新ビルド反映、上限の調整。VPSのaruaru-llmクローンは `git pull` しない(遅れ・手元変更あり)。
 **English**: Implementation: `src/admission.rs`, `src/connect.rs`, `src/main.rs` (`c0a0783`). VPS deploys keep a backup (old binary as `*.before-*`). Open: observing real traffic from the new callers, deploying the new open-english build, tuning the limits. Do not `git pull` the VPS aruaru-llm clone (behind, local changes).
+
+## 2026-11-30 AdmissionStats の再観測 / Re-observation of AdmissionStats
+**日本語**: 本番(読み取りのみ、負荷なし)で `POST /aruaru_llm.Llm/AdmissionStats` が200。tenant は `claude-check`(私の確認用)1件のみ(admitted 3、拒否0)。**実トラフィックの `x-tenant` は未観測**(再起動後に呼び出しが無い、または新ビルドの呼び出し側が未反映)。版つき `/aruaru_llm.v1.Llm/...` は404(`.v1` 即削除済み)なので、先の節の `v1` つきパスは版なし `aruaru_llm.Llm` に読み替える。未了: 実トラフィック後に `anonymous` の割合を確認。
+**English**: In production (read-only, no load) `POST /aruaru_llm.Llm/AdmissionStats` returns 200. Only one tenant, `claude-check` (my own check; admitted 3, no rejections). **`x-tenant` from real traffic is still unobserved** (no calls since restart, or the callers' new builds are not deployed). The versioned `/aruaru_llm.v1.Llm/...` returns 404 (`.v1` removed), so read the earlier `v1` paths as the versionless `aruaru_llm.Llm`. Open: check the `anonymous` share once real traffic arrives.
