@@ -1079,3 +1079,7 @@ Heavy Connect calls (Generate*/Translate/Transcribe/Ocr*) pass `src/admission.rs
 ## 2026-11-28 url 2.5.9 (RUSTSEC-2026-0592)
 **日本語**: Cargo.lock の url を 2.5.9 に更新(API変更なし)。cargo check 成功。VPSは再ビルド未実施。
 **English**: Bumped url to 2.5.9 in Cargo.lock (no API change). cargo check passes. VPS not rebuilt.
+
+## 2026-11-30 引っ越し用メモ(受付制御・x-tenant) / Move memo (admission control, x-tenant)
+**日本語**: 実装は `src/admission.rs`・`src/connect.rs`・`src/main.rs`(`c0a0783`)。VPS反映はバックアップ付き(旧バイナリは `*.before-*`)。未了: 新しい呼び出し側の実トラフィック観測、open-english の新ビルド反映、上限の調整。VPSのaruaru-llmクローンは `git pull` しない(遅れ・手元変更あり)。
+**English**: Implementation: `src/admission.rs`, `src/connect.rs`, `src/main.rs` (`c0a0783`). VPS deploys keep a backup (old binary as `*.before-*`). Open: observing real traffic from the new callers, deploying the new open-english build, tuning the limits. Do not `git pull` the VPS aruaru-llm clone (behind, local changes).
