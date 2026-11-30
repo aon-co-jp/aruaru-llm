@@ -207,8 +207,9 @@ fn sync_urls() -> Vec<String> {
         Ok(v) if v.eq_ignore_ascii_case("off") => Vec::new(),
         Ok(v) if !v.trim().is_empty() => v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect(),
         _ => vec![
-            // 公開WEB(Connect形式。REST全廃後の経路)→GitHub(改名前後の両リポジトリ)の順
+            // 公開WEB(Connect形式。REST全廃後の経路)→GitHub(2026-11-30からの保存先 maid-cafe-tokyo → 改名前後の旧リポジトリ)の順
             "https://maid-cafe.tokyo/openenglish.Knowledge/Export".to_string(),
+            "https://raw.githubusercontent.com/aon-co-jp/maid-cafe-tokyo/main/english/data/knowledge/knowledge.json".to_string(),
             "https://raw.githubusercontent.com/aon-co-jp/open-english/master/data/knowledge/knowledge.json".to_string(),
             "https://raw.githubusercontent.com/aon-co-jp/maid-cafe-english/master/data/knowledge/knowledge.json".to_string(),
         ],
