@@ -5306,3 +5306,9 @@ English: Techniques for running AI stably and fast on machines with no or little
 ## 2026-11-30 x-tenant の決まり / x-tenant rule
 **日本語**: aruaru-llm を直接呼ぶ側は必ず `x-tenant: <自分の名前>` を付ける(付け忘れは `anonymous` に集まり公平キューが効かない)。旧 `/v1/...` は呼ばず Connect `POST /aruaru_llm.v1.Llm/<Method>` を使う。状況は `AdmissionStats` で読み取りだけで確認する(負荷試験はしない)。
 **English**: Every direct caller of aruaru-llm must send `x-tenant: <its own name>` (a missing header lands in `anonymous` and the fair queue cannot help). Do not call the old `/v1/...`; use Connect `POST /aruaru_llm.v1.Llm/<Method>`. Check status read-only through `AdmissionStats` (no load tests).
+
+## 2026-12-03 依存の脆弱性修正 / Dependency advisory fixed
+
+**日本語**: `curve25519-dalek` を修正版(5.1系)へ更新(RUSTSEC-2026-0620)。`cargo test` は198件成功(失敗0)、`cargo audit` の脆弱性は0(保守終了などの警告は残ります)。本番バイナリは入れ替えていません。
+
+**English**: Updated `curve25519-dalek` to the patched 5.1 line (RUSTSEC-2026-0620). `cargo test` passes 198 tests (0 failed); `cargo audit` reports no vulnerabilities (warnings such as unmaintained remain). The production binary was not swapped.
