@@ -1087,3 +1087,9 @@ Heavy Connect calls (Generate*/Translate/Transcribe/Ocr*) pass `src/admission.rs
 ## 2026-11-30 AdmissionStats の再観測 / Re-observation of AdmissionStats
 **日本語**: 本番(読み取りのみ、負荷なし)で `POST /aruaru_llm.Llm/AdmissionStats` が200。tenant は `claude-check`(私の確認用)1件のみ(admitted 3、拒否0)。**実トラフィックの `x-tenant` は未観測**(再起動後に呼び出しが無い、または新ビルドの呼び出し側が未反映)。版つき `/aruaru_llm.v1.Llm/...` は404(`.v1` 即削除済み)なので、先の節の `v1` つきパスは版なし `aruaru_llm.Llm` に読み替える。未了: 実トラフィック後に `anonymous` の割合を確認。
 **English**: In production (read-only, no load) `POST /aruaru_llm.Llm/AdmissionStats` returns 200. Only one tenant, `claude-check` (my own check; admitted 3, no rejections). **`x-tenant` from real traffic is still unobserved** (no calls since restart, or the callers' new builds are not deployed). The versioned `/aruaru_llm.v1.Llm/...` returns 404 (`.v1` removed), so read the earlier `v1` paths as the versionless `aruaru_llm.Llm`. Open: check the `anonymous` share once real traffic arrives.
+
+## 2026-12-03 依存の脆弱性修正 / Dependency advisory fixed
+
+**日本語**: `curve25519-dalek` を修正版(5.1系)へ更新(RUSTSEC-2026-0620)。`cargo test` は198件成功(失敗0)、`cargo audit` の脆弱性は0(保守終了などの警告は残ります)。本番バイナリは入れ替えていません。
+
+**English**: Updated `curve25519-dalek` to the patched 5.1 line (RUSTSEC-2026-0620). `cargo test` passes 198 tests (0 failed); `cargo audit` reports no vulnerabilities (warnings such as unmaintained remain). The production binary was not swapped.
