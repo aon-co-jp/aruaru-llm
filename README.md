@@ -1215,3 +1215,9 @@ English: Selects the Qwen load precision. Unset = f32 (as before), `auto` = pick
 ## 2026-11-30 受付制御の観測と x-tenant / Admission-control observability and x-tenant
 **日本語**: `POST /aruaru_llm.v1.Llm/AdmissionStats`(読み取り専用)で、サイト別の受付・待ち・429/503/504 の件数を見られる。サイトは `x-tenant`、無ければ `x-forwarded-host`、無ければ `anonymous`。前面のサーバーは付けないので、呼び出し側が自分で `x-tenant` を付ける(open-english・open-koumuten・sftp-git・open-cg-cad は対応済み)。本番で、サイト別に数えられることを実測済み。**未確認**: 新しい呼び出し側の実トラフィック、上限値(2/32/8)の最適性。
 **English**: The read-only `POST /aruaru_llm.v1.Llm/AdmissionStats` shows per-site admitted, queued and 429/503/504 counts. A site is `x-tenant`, else `x-forwarded-host`, else `anonymous`. The front server adds neither, so each caller sends its own `x-tenant` (done for open-english, open-koumuten, sftp-git and open-cg-cad). Per-site counting was measured in production. **Unverified**: real traffic from the new callers and whether the limits (2/32/8) are optimal.
+
+## 2026-12-03 依存の脆弱性修正 / Dependency advisory fixed
+
+**日本語**: `curve25519-dalek` を修正版(5.1系)へ更新(RUSTSEC-2026-0620)。`cargo test` は198件成功(失敗0)、`cargo audit` の脆弱性は0(保守終了などの警告は残ります)。本番バイナリは入れ替えていません。
+
+**English**: Updated `curve25519-dalek` to the patched 5.1 line (RUSTSEC-2026-0620). `cargo test` passes 198 tests (0 failed); `cargo audit` reports no vulnerabilities (warnings such as unmaintained remain). The production binary was not swapped.
