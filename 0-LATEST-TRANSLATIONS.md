@@ -81,7 +81,7 @@ Japanese and English are always the newest. Other languages are not translated e
 ## CLAUDE.md
 
 - 日本語 / ja: 2026-12-03 (latest)
-- English / en: 2026-11-20 (older than 2026-12-03)
+- English / en: 2026-11-26 (older than 2026-12-03)
 - 简体中文 / zh-Hans: 2026-11-19 (older than 2026-12-03)
 - 繁體中文 / zh-Hant: 2026-11-19 (older than 2026-12-03)
 - 한국어 / ko: 2026-11-19 (older than 2026-12-03)
@@ -186,7 +186,7 @@ Japanese and English are always the newest. Other languages are not translated e
 ## PORTING.md
 
 - 日本語 / ja: 2026-12-03 (latest)
-- English / en: 2026-11-20 (older than 2026-12-03)
+- English / en: 2026-11-26 (older than 2026-12-03)
 - 简体中文 / zh-Hans: 2026-11-19 (older than 2026-12-03)
 - 繁體中文 / zh-Hant: 2026-11-19 (older than 2026-12-03)
 - 한국어 / ko: 2026-11-19 (older than 2026-12-03)
@@ -291,7 +291,7 @@ Japanese and English are always the newest. Other languages are not translated e
 ## README.md
 
 - 日本語 / ja: 2026-12-03 (latest)
-- English / en: 2026-11-20 (older than 2026-12-03)
+- English / en: 2026-11-26 (older than 2026-12-03)
 - 简体中文 / zh-Hans: 2026-11-19 (older than 2026-12-03)
 - 繁體中文 / zh-Hant: 2026-11-19 (older than 2026-12-03)
 - 한국어 / ko: 2026-11-19 (older than 2026-12-03)
