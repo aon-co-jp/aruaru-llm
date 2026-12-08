@@ -217,9 +217,9 @@ fn sync_urls() -> Vec<String> {
 }
 
 /// 取り込む知識の上限(サイズ8 MiB・ネスト深さ16・重複キー拒否)。ネットワーク越しの入力なので、
-/// 巨大な本文や極端に深い入れ子でメモリを使い切らされないようにする(`RS-JSON`の`parse_secure`)。
-fn remote_limits() -> rust_json::Limits {
-    rust_json::Limits { max_bytes: 8 * 1024 * 1024, max_depth: 16, reject_duplicate_keys: true }
+/// 巨大な本文や極端に深い入れ子でメモリを使い切らされないようにする(`RJSON`の`parse_secure`)。
+fn remote_limits() -> rjson::Limits {
+    rjson::Limits { max_bytes: 8 * 1024 * 1024, max_depth: 16, reject_duplicate_keys: true }
 }
 
 /// 1回の取り込みで受け付ける最大件数。
@@ -229,7 +229,7 @@ const MAX_REMOTE_ENTRIES: usize = 20_000;
 /// (GitHub上のファイル)のどちらでもよい。上限超過・重複キー・形式違いは`None`(取り込まない)。
 fn parse_remote_entries(body: &str) -> Option<Vec<Entry>> {
     // 先に安全モード(SIMD版)で上限・深さ・重複キーを検査し、通ったら型へ直接読む。
-    if let Err(e) = rust_json::parse_secure_sonic(body, &remote_limits()) {
+    if let Err(e) = rjson::parse_secure_sonic(body, &remote_limits()) {
         tracing::warn!("knowledge sync: rejected remote JSON: {e}");
         return None;
     }
@@ -267,7 +267,7 @@ pub async fn sync_from_remote() -> usize {
             continue;
         }
         let Ok(body) = resp.text().await else { continue };
-        // 外部から来る信頼できない入力なので、`RS-JSON`の安全な厳密モードで読む(サイズ・深さの上限、重複キー拒否)
+        // 外部から来る信頼できない入力なので、`RJSON`の安全な厳密モードで読む(サイズ・深さの上限、重複キー拒否)
         if let Some(entries) = parse_remote_entries(&body) {
             let n = merge(entries);
             tracing::info!("knowledge sync from {url}: {n} new entr(ies) merged");
@@ -472,7 +472,7 @@ mod bench_remote {
         body.push_str("]}");
         let limits = remote_limits();
         let old = |b: &str| -> usize {
-            let v = rust_json::parse_secure(b, &limits).unwrap();
+            let v = rjson::parse_secure(b, &limits).unwrap();
             let items = match v {
                 serde_json::Value::Array(_) => v,
                 other => other.get("items").cloned().unwrap(),

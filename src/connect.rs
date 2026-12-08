@@ -4,7 +4,7 @@
 //! すべて POST。以前 GET だった呼び出し(引数は URL のクエリ)は、JSON 本文の各項目をクエリに直して
 //! 既存のハンドラへ渡す(`cx_get`)。以前 POST だったものは本文をそのまま渡す(`cx_post`)。
 //! エラーは Connect の形式 `{"code": "...", "message": "..."}`(HTTP ステータスは Connect 仕様の対応表)。
-//! JSON の読み込みは RS-JSON の `parse_secure`(サイズ・深さ・重複キーの上限つき)。
+//! JSON の読み込みは RJSON の `parse_secure`(サイズ・深さ・重複キーの上限つき)。
 //!
 //! REST のまま残すのは、規格や配布の都合が形を決めるものだけ: `/healthz`、`/`(案内ページ)、
 //! `/api/docs`(型駆動の文書)。フォント配信は `OcrFont`(Connect)へ移した。
@@ -51,10 +51,10 @@ async fn normalise(resp: Response) -> Response {
         Err(_) => return error(status, "error"),
     };
     let text = String::from_utf8_lossy(&bytes).to_string();
-    let limits = rust_json::Limits { max_bytes: 1 << 20, max_depth: 32, reject_duplicate_keys: false };
-    // `rust_json` が返す値は自分の `sonic-rs`(0.3)の型なので、トレイトも再公開されたものを使う。
-    use rust_json::fast::sonic_rs::JsonValueTrait;
-    let message = rust_json::parse_secure_sonic(&text, &limits)
+    let limits = rjson::Limits { max_bytes: 1 << 20, max_depth: 32, reject_duplicate_keys: false };
+    // `rjson` が返す値は自分の `sonic-rs`(0.3)の型なので、トレイトも再公開されたものを使う。
+    use rjson::fast::sonic_rs::JsonValueTrait;
+    let message = rjson::parse_secure_sonic(&text, &limits)
         .ok()
         .and_then(|v| {
             v.get("message").or_else(|| v.get("error")).and_then(|m| m.as_str().map(str::to_string))
@@ -97,9 +97,9 @@ async fn read_args(req: &mut Request) -> Result<HashMap<String, String>, Respons
     if text.trim().is_empty() {
         return Ok(HashMap::new());
     }
-    let limits = rust_json::Limits { max_bytes: QUERY_BODY_MAX, max_depth: 8, reject_duplicate_keys: true };
-    use rust_json::fast::sonic_rs::{self as rj_sonic, JsonContainerTrait, JsonValueTrait};
-    let value = rust_json::parse_secure_sonic(&text, &limits)
+    let limits = rjson::Limits { max_bytes: QUERY_BODY_MAX, max_depth: 8, reject_duplicate_keys: true };
+    use rjson::fast::sonic_rs::{self as rj_sonic, JsonContainerTrait, JsonValueTrait};
+    let value = rjson::parse_secure_sonic(&text, &limits)
         .map_err(|e| error(StatusCode::BAD_REQUEST, &format!("invalid JSON: {e}")))?;
     let obj = value.as_object().ok_or_else(|| error(StatusCode::BAD_REQUEST, "body must be a JSON object"))?;
     let mut out = HashMap::new();
