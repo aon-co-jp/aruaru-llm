@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout sibling path dependencies (open-cuda, open-cpu, RPoem, RS-JSON, open-web-server, RS-SmartTCP, open-raid-z)
+      - name: Checkout sibling path dependencies (open-cuda, open-cpu, RPoem, RJSON, open-web-server, RS-SmartTCP, open-raid-z)
         # RPoem(open-runo-poem-compat)はopen-runo-router経由でopen-web-server-wire/core/ledgerへ
         # path依存し、open-web-server-wireはさらにRS-SmartTCPへ、RS-SmartTCPは
         # open-raid-zへpath依存する(2026-08-17、実際にCIで踏んだ多段の
@@ -45,7 +45,7 @@ jobs:
           git clone --depth=1 https://github.com/aon-co-jp/open-cuda.git ../open-cuda
           git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
           git clone --depth=1 https://github.com/aon-co-jp/RPoem.git ../RPoem
-          git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+          git clone --depth=1 https://github.com/aon-co-jp/RJSON.git ../RJSON
           git clone --depth=1 https://github.com/aon-co-jp/open-web-server.git ../open-web-server
           git clone --depth=1 https://github.com/aon-co-jp/RS-SmartTCP.git ../RS-SmartTCP
           git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z
@@ -74,7 +74,7 @@ jobs:
       - name: Checkout sibling path dependencies
         shell: bash
         run: |
-          for r in open-cuda open-cpu RPoem RS-JSON open-web-server RS-SmartTCP open-raid-z; do
+          for r in open-cuda open-cpu RPoem RJSON open-web-server RS-SmartTCP open-raid-z; do
             git clone --depth=1 https://github.com/aon-co-jp/$r.git ../$r
           done
       - name: Install glslc (Vulkan shaders compiled at build time)
@@ -95,7 +95,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout sibling path dependencies (open-cuda, open-cpu, RPoem, RS-JSON, open-web-server, RS-SmartTCP, open-raid-z)
+      - name: Checkout sibling path dependencies (open-cuda, open-cpu, RPoem, RJSON, open-web-server, RS-SmartTCP, open-raid-z)
         # RPoem(open-runo-poem-compat)はopen-runo-router経由でopen-web-server-wire/core/ledgerへ
         # path依存し、open-web-server-wireはさらにRS-SmartTCPへ、RS-SmartTCPは
         # open-raid-zへpath依存する(2026-08-17、実際にCIで踏んだ多段の
@@ -107,7 +107,7 @@ jobs:
           git clone --depth=1 https://github.com/aon-co-jp/open-cuda.git ../open-cuda
           git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
           git clone --depth=1 https://github.com/aon-co-jp/RPoem.git ../RPoem
-          git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+          git clone --depth=1 https://github.com/aon-co-jp/RJSON.git ../RJSON
           git clone --depth=1 https://github.com/aon-co-jp/open-web-server.git ../open-web-server
           git clone --depth=1 https://github.com/aon-co-jp/RS-SmartTCP.git ../RS-SmartTCP
           git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z

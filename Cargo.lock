@@ -131,12 +131,12 @@ dependencies = [
  "opencuda-vulkan",
  "rand 0.10.3",
  "reqwest",
- "rust-json 0.1.0",
+ "rjson 0.1.0",
  "schemars",
  "serde",
  "serde_json",
  "sha2",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tempfile",
  "tokio",
  "tokio-postgres",
@@ -2172,7 +2172,7 @@ dependencies = [
  "safetensors",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokenizers",
  "tracing",
 ]
@@ -2190,7 +2190,7 @@ dependencies = [
  "safetensors",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokenizers",
  "tracing",
 ]
@@ -2220,7 +2220,7 @@ dependencies = [
  "chrono",
  "open-runo-core",
  "serde",
- "sonic-rs 0.5.10",
+ "sonic-rs",
 ]
 
 [[package]]
@@ -2242,7 +2242,7 @@ dependencies = [
  "hyper",
  "open-runo-connect-core",
  "prost-reflect",
- "rust-json 0.1.0 (git+https://github.com/aon-co-jp/RS-JSON)",
+ "rjson 0.1.0 (git+https://github.com/aon-co-jp/RJSON)",
  "serde_json",
  "tokio",
 ]
@@ -2349,7 +2349,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "sonic-rs 0.5.10",
+ "sonic-rs",
 ]
 
 [[package]]
@@ -2421,13 +2421,13 @@ dependencies = [
  "poem",
  "prost-reflect",
  "reqwest",
- "rust-json 0.1.0 (git+https://github.com/aon-co-jp/RS-JSON)",
+ "rjson 0.1.0 (git+https://github.com/aon-co-jp/RJSON)",
  "schemars",
  "serde",
  "serde_json",
  "sha1 0.11.0",
  "sha2",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
  "tracing",
  "uuid",
@@ -2460,7 +2460,7 @@ dependencies = [
  "open-runo-db",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "uuid",
 ]
 
@@ -2474,7 +2474,7 @@ dependencies = [
  "open-runo-jwt",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
 ]
 
 [[package]]
@@ -2511,7 +2511,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "subtle",
  "tokio",
  "tokio-rustls",
@@ -3376,6 +3376,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "rjson"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sonic-rs",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "rjson"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RJSON#f7cfc622b1b84df770b32fe5c1e0f1cdda3a39f6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sonic-rs",
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "rkyv"
 version = "0.8.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3413,27 +3434,6 @@ dependencies = [
  "rand 0.10.3",
  "rcgen",
  "zfs_accel_hlsl",
-]
-
-[[package]]
-name = "rust-json"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sonic-rs 0.5.10",
- "thiserror 2.0.18",
-]
-
-[[package]]
-name = "rust-json"
-version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RS-JSON#37490a3e1f4e86e40450291fc03e603be3173bda"
-dependencies = [
- "serde",
- "serde_json",
- "sonic-rs 0.3.17",
- "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -3902,26 +3902,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7c350a05f295f922fc153a3af8b443c10db70904a9291a624ddb6058c6110d0"
 dependencies = [
  "cfg-if",
-]
-
-[[package]]
-name = "sonic-rs"
-version = "0.3.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0275f9f2f07d47556fe60c2759da8bc4be6083b047b491b2d476aa0bfa558eb1"
-dependencies = [
- "bumpalo",
- "bytes",
- "cfg-if",
- "faststr",
- "itoa",
- "ref-cast",
- "ryu",
- "serde",
- "simdutf8",
- "sonic-number",
- "sonic-simd",
- "thiserror 2.0.18",
 ]
 
 [[package]]

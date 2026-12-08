@@ -123,10 +123,10 @@ struct GeoDataset {
 fn dataset() -> &'static GeoDataset {
     static DATASET: OnceLock<GeoDataset> = OnceLock::new();
     DATASET.get_or_init(|| {
-        // 生文字列のJSONパース自体はRust-JSON(`../Rust-JSON`)の
-        // `parse_strict`を使う(ユーザー指示「JSONよりRS-JSONを使って」)。
+        // 生文字列のJSONパース自体はRJSON(`../RJSON`)の
+        // `parse_strict`を使う(ユーザー指示「JSONよりRJSONを使って」)。
         // 型付きへの変換(`serde_json::from_value`)はserde側に委ねる
-        // ——Rust-JSON自身が`serde_json::Value`を値モデルとして使う設計
+        // ——RJSON自身が`serde_json::Value`を値モデルとして使う設計
         // のため(クレートのモジュールdoc参照)。
         // 埋め込み(信頼できる自前のデータ)なので、型へ直接 `sonic_rs`(SIMD)で読む。
         sonic_rs::from_str(EMBEDDED_JSON)

@@ -66,7 +66,7 @@
 | 共有基盤VPS | 1回だけ設置、サイトは呼ぶだけ、公平キュー / install once | 実装済み |
 
 ### 6.4 次に作る順(確認なしで進める) / Next steps
-1. `Precision`型と、層ごとの精度表(JSON、RS-JSONで読み書き)を`open-cuda-llm`に追加。`QWEN_KEEP_F32`をその一例にする。
+1. `Precision`型と、層ごとの精度表(JSON、RJSONで読み書き)を`open-cuda-llm`に追加。`QWEN_KEEP_F32`をその一例にする。
 2. INT8(行ごとスケール)・INT4(ブロックスケール)重みのGEMMをCPUで実装し、FP8と同じ手順(ppl・速さ・メモリ)で実測。
 3. `F64Ref`オラクルを試験に追加(小さい行列で、FP8/INT8/INT4の誤差の上限を自動検査)。
 4. 起動時にRAM/VRAMを調べ、モデル・精度表・同時実行数を自動選択(`ModelsCompatible`を拡張)。
