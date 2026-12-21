@@ -1763,10 +1763,10 @@ dependencies = [
 name = "open-cuda-bert"
 version = "0.4.1"
 dependencies = [
- "anyhow",
  "libm",
  "opencuda-blas",
  "opencuda-core",
+ "rstd-anyhow",
  "safetensors",
  "serde",
  "serde_json",
@@ -1838,7 +1838,7 @@ dependencies = [
 
 [[package]]
 name = "open-runo-db"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2110,12 +2110,12 @@ dependencies = [
 name = "opencuda-blas"
 version = "0.4.1"
 dependencies = [
- "anyhow",
  "half",
  "open-cpu",
  "opencuda-core",
  "opencuda-shader-build",
  "rayon",
+ "rstd-anyhow",
  "tracing",
 ]
 
@@ -2123,9 +2123,9 @@ dependencies = [
 name = "opencuda-core"
 version = "0.4.1"
 dependencies = [
- "anyhow",
  "half",
- "thiserror",
+ "rstd-anyhow",
+ "rstd-thiserror",
  "tracing",
 ]
 
@@ -2133,9 +2133,9 @@ dependencies = [
 name = "opencuda-cpu"
 version = "0.4.1"
 dependencies = [
- "anyhow",
  "opencuda-core",
  "rayon",
+ "rstd-anyhow",
  "tracing",
 ]
 
