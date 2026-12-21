@@ -1,0 +1,28 @@
+[package]
+name = "aruaru-llm-local"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "aruaru-llm-local"
+path = "../../examples/local_rerank.rs"
+
+[dependencies]
+open-runo-poem-compat = { path = "../../../RPoem/crates/open-runo-poem-compat" }
+opencuda-core = { path = "../../../open-cuda/crates/opencuda-core" }
+opencuda-cpu = { path = "../../../open-cuda/crates/opencuda-cpu" }
+open-cuda-bert = { path = "../../../open-cuda/crates/open-cuda-bert" }
+rjson = { path = "../../../RJSON", features = ["fast"] }
+anyhow="1"
+http-body-util="0.1"
+serde_json="1"
+serde={version="1",features=["derive"]}
+tracing="0.1"
+tokio={version="1",features=["full"]}
+
+[patch."https://github.com/aon-co-jp/open-cpu"]
+open-cpu = { path = "../../../open-cpu" }
+
+[profile.release]
+opt-level=2
+debug=0
