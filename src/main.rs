@@ -46,6 +46,8 @@ mod intrusion_detection;
 mod model_catalog;
 mod model_fit;
 #[allow(dead_code)]
+mod fold;
+mod model_index;
 mod sbm_place;
 mod qwen_generation;
 mod deepseek_generation;

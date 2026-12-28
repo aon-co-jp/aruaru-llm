@@ -1121,3 +1121,8 @@ Heavy Connect calls (Generate*/Translate/Transcribe/Ocr*) pass `src/admission.rs
 
 **日本語**: `src/sbm_place.rs`(x3mem `src/sbm.rs` と同じコード)。東芝の疑似量子(シミュレーテッド分岐)の公開アルゴリズムの独自実装で層配置を決め、DeepSeek Engram(arXiv 2601.07372)に倣い辞書引き型テーブルをRAM/ディスクへ逃がす簡易計画。**未測定・未配線**(生成経路にはまだ繋いでいない)。ユニファイドメモリーは、`model_fit` が搭載メモリ全体で判定するのでそのまま使える(Apple GPU上限は x3mem-mac 参照)。このクレート全体の `cargo test` はこの環境では未実行。
 **English**: `src/sbm_place.rs` (same code as x3mem `src/sbm.rs`). Independent implementation of the published simulated-bifurcation algorithm decides layer placement; an Engram-style (arXiv 2601.07372) plan moves lookup tables to RAM/disk. **Unmeasured and not wired** into generation. Unified memory already works because `model_fit` judges by total memory (Apple GPU cap: see x3mem-mac). Full-crate `cargo test` not run in this environment.
+
+## 折りたたみ(fold.rs)とモデル索引(model_index.rs) / Folding and model index (2026-12-28)
+
+**日本語**: x3mem と同じコード。`fold.rs`=MLAのKV容量・量子化重み容量・MoE専門家のVRAM/RAM/ディスク配置(SBM)。`model_index.rs`=safetensors/GGUFのヘッダから層ごとのバイト範囲を取る(`sbm_place::plan_tiers`の入力用)。**未配線・未測定**。このクレート全体は `opencuda-blas` のビルドスクリプトがこの環境で失敗するためビルドできず、4ファイルを別クレートに置いた単体テスト10件が通っただけ。Mac GPUではmmap全体を1つのMetalバッファで包まず、preadで埋めたスロットを使うこと(x3mem README参照)。
+**English**: Same code as x3mem. `fold.rs` = MLA KV size, quantised weight size, MoE expert placement across VRAM/RAM/disk (SBM). `model_index.rs` = per-layer byte ranges from safetensors/GGUF headers (input for `sbm_place::plan_tiers`). **Not wired, not measured.** The whole crate cannot be built here (`opencuda-blas` build script fails), so only 10 unit tests pass, in a separate scratch crate holding these three files. On Mac GPUs do not wrap the whole mmap in one Metal buffer; use pread-filled slots (see x3mem README).
