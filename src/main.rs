@@ -48,6 +48,8 @@ mod model_fit;
 #[allow(dead_code)]
 mod fold;
 mod model_index;
+mod bifurcation;
+mod rfold_plugin;
 mod sbm_place;
 mod qwen_generation;
 mod deepseek_generation;
@@ -3889,6 +3891,33 @@ fn plain(f: impl Fn() -> std::pin::Pin<Box<dyn std::future::Future<Output = Resp
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt::init();
+
+    // RFold plugin (shared with x3mem): `aruaru-llm rfold-plugin [status|install|install-latest]`.
+    // 先にx3memが入れていれば「既にインストール済み」と英語・日本語で表示する。
+    {
+        let a: Vec<String> = std::env::args().skip(1).collect();
+        if a.first().map(String::as_str) == Some("rfold-plugin") {
+            use rfold_plugin as p;
+            let dir = p::default_dir();
+            let sub = a.get(1).map(String::as_str).unwrap_or("status");
+            let choice = match sub {
+                "install" => Some(p::Choice::IfMissing),
+                "install-latest" => Some(p::Choice::InstallLatest),
+                _ => None,
+            };
+            match choice {
+                None => println!("{}\n({})", p::message(&p::status(&dir, p::PLUGIN_VERSION)), dir.display()),
+                Some(c) => match p::ensure(&dir, p::PLUGIN_VERSION, None, c) {
+                    Ok(o) => println!("{}", o.message),
+                    Err(e) => {
+                        eprintln!("failed / 失敗: {e}");
+                        std::process::exit(1);
+                    }
+                },
+            }
+            return Ok(());
+        }
+    }
 
     // マルチコア/マルチスレッド前提: #[tokio::main]の既定フレーバーは
     // multi_thread(current_threadへの明示的固定はしていない)。CPU計算
