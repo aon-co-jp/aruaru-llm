@@ -45,6 +45,8 @@ mod idle_background_fold;
 mod intrusion_detection;
 mod model_catalog;
 mod model_fit;
+#[allow(dead_code)]
+mod sbm_place;
 mod qwen_generation;
 mod deepseek_generation;
 mod news_geo;
