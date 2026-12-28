@@ -1,0 +1,4 @@
+# DIGEST — aruaru-llm RFold plugin (2026-12-28)
+**日本語**: `aruaru-llm rfold-plugin status|install|install-latest|check-update|install-online|selftest`。同梱は RFold v0.2.1(分岐ソルバー、RNumPy `src/np/`、プラグイン管理)。先に x3mem が入れていれば「既にインストール済みです」を日英で表示。`selftest` は np・分岐ソルバー・max-cut・プラグイン2回導入の4項目。aruaru-llm 全体は opencuda-blas のビルド失敗でクラウドでは未コンパイル(同じファイルを別クレートで確認済み)。PC で `cargo build --release` してから試験する。ブランチ sbm-engram-2026-12-28。
+**English**: `aruaru-llm rfold-plugin status|install|install-latest|check-update|install-online|selftest`. Bundles RFold v0.2.1 (bifurcation solver, RNumPy in `src/np/`, plugin manager). If x3mem installed it first, prints "already installed" in EN/JA. `selftest` = 4 checks (np, solver, max-cut, double install). The whole crate is not compiled in the cloud (opencuda-blas build script fails); the same files passed in a scratch crate. Build on the PC first. Branch sbm-engram-2026-12-28.
+**再開 / Resume**: 「F:\sandbox で再開して」→ `F:\sandbox\HANDOFF28.japan.md` の末尾。
