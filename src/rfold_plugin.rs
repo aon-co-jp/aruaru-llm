@@ -1,4 +1,4 @@
-// Bundled copy of RFold plugin manager (source of truth: RFold/src/plugin.rs). x3mem bundles the same file.
+// Bundled copy of RFold plugin manager v0.2.1 (source of truth: RFold/src/plugin.rs). x3mem bundles the same file.
 #![allow(dead_code)]
 //! Plugin manager shared by aruaru-llm and x3mem. Both ship the same plugin; whichever is installed
 //! first puts it in one shared folder, the other one then says "already installed".
@@ -15,7 +15,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const PLUGIN_VERSION: &str = "0.1.0";
+pub const PLUGIN_VERSION: &str = "0.2.1";
 
 pub fn default_dir() -> PathBuf {
     if let Some(h) = std::env::var_os("RFOLD_HOME") {

@@ -1,3 +1,4 @@
+// Bundled copy of RFold bifurcation.rs v0.2.1 (source of truth: RFold/src/bifurcation.rs).
 #![allow(dead_code)]
 //! Simulated bifurcation (SB), Rust port of the idea behind the Python libraries `simulated-bifurcation`
 //! and `pqblocks-bifurcation` (algorithms: Goto et al., Sci. Adv. 2019 / 2021; heated: Kanao & Goto 2022).
@@ -403,5 +404,56 @@ mod tests {
         let ring: Vec<(usize, usize, f64)> = (0..8).map(|i| (i, (i + 1) % 8, 1.0)).collect();
         let (_, cut) = max_cut(8, &ring, Params { heat: 0.3, agents: 32, ..Default::default() });
         assert!(cut >= 6.0);
+    }
+}
+
+// ---- RNumPy glue: the solver takes and returns `np::Array` ----
+
+use crate::np::Array;
+
+impl Dense {
+    /// Square 2-D `np::Array` -> dense coupling.
+    pub fn from_array(a: &Array) -> Result<Dense, String> {
+        match a.shape() {
+            [r, c] if r == c => Ok(Dense { n: *r, a: a.as_slice().to_vec() }),
+            s => Err(format!("need a square 2-D array, got shape {s:?}")),
+        }
+    }
+    pub fn to_array(&self) -> Array {
+        Array::from_shape_vec(&[self.n, self.n], self.a.clone()).expect("n*n values")
+    }
+}
+
+/// QUBO on an `np::Array` (n x n). Returns x as a 0/1 array of length n and the value x^T Q x.
+pub fn sample_qubo_array(q: &Array, p: Params) -> Result<(Array, f64), String> {
+    let (x, v) = sample_qubo(&Dense::from_array(q)?, p);
+    let xs: Vec<f64> = x.iter().map(|b| if *b { 1.0 } else { 0.0 }).collect();
+    Ok((Array::from_vec(xs), v))
+}
+
+#[cfg(test)]
+mod np_tests {
+    use super::*;
+
+    #[test]
+    fn qubo_array_matches_brute_force_and_np_value() {
+        let q = Array::from_rows(&[vec![-3.0, 2.0, 0.0], vec![2.0, -2.0, 1.0], vec![0.0, 1.0, -1.0]]);
+        let (x, v) = sample_qubo_array(&q, Params::default()).unwrap();
+        // value recomputed with np: x . (Q x)
+        let qx = q.dot(&x).unwrap();
+        let again = x.dot(&qx).unwrap();
+        assert!((again.as_slice()[0] - v).abs() < 1e-9);
+        let mut best = f64::MAX;
+        for m in 0..8u32 {
+            let xv = Array::from_vec((0..3).map(|i| ((m >> i) & 1) as f64).collect());
+            let val = xv.dot(&q.dot(&xv).unwrap()).unwrap().as_slice()[0];
+            best = best.min(val);
+        }
+        assert!((v - best).abs() < 1e-9, "{v} vs {best}");
+    }
+
+    #[test]
+    fn non_square_is_an_error() {
+        assert!(sample_qubo_array(&crate::np::zeros(&[2, 3]), Params::default()).is_err());
     }
 }

@@ -50,6 +50,8 @@ mod fold;
 mod model_index;
 mod bifurcation;
 mod rfold_plugin;
+mod rfold_selftest;
+mod np;
 mod sbm_place;
 mod qwen_generation;
 mod deepseek_generation;
@@ -3900,6 +3902,9 @@ async fn main() -> anyhow::Result<()> {
             use rfold_plugin as p;
             let dir = p::default_dir();
             let sub = a.get(1).map(String::as_str).unwrap_or("status");
+            if sub == "selftest" {
+                std::process::exit(rfold_selftest::print_and_code());
+            }
             if sub == "check-update" {
                 match p::check_online() {
                     Ok(v) => println!("Latest online: v{v} / オンライン最新: v{v}"),
