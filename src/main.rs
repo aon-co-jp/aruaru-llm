@@ -3900,6 +3900,23 @@ async fn main() -> anyhow::Result<()> {
             use rfold_plugin as p;
             let dir = p::default_dir();
             let sub = a.get(1).map(String::as_str).unwrap_or("status");
+            if sub == "check-update" {
+                match p::check_online() {
+                    Ok(v) => println!("Latest online: v{v} / オンライン最新: v{v}"),
+                    Err(e) => eprintln!("{e}"),
+                }
+                return Ok(());
+            }
+            if sub == "install-online" {
+                match p::install_online(&dir) {
+                    Ok(o) => println!("{}", o.message),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                }
+                return Ok(());
+            }
             let choice = match sub {
                 "install" => Some(p::Choice::IfMissing),
                 "install-latest" => Some(p::Choice::InstallLatest),
