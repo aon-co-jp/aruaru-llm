@@ -39,26 +39,15 @@ jobs:
           printf 'source: %s\ncommit: %s\nupdated: %s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > "$RUNNER_TEMP/docs/.docs-source.txt"
       - name: Index newest translations (top of docs)
         run: |
-          # 日本語以外の言語は毎回は翻訳しない。翻訳済みの範囲の最新版を、いつも一番上(0-LATEST-TRANSLATIONS.md と実行サマリーの先頭)に示す。
-          # Other languages are not translated every time; always show the newest translated range at the very top.
+          # 日本語・英語の最新版を、いつも一番上(0-LATEST-TRANSLATIONS.md と実行サマリーの先頭)に示す。
+          # Always show the newest Japanese and English versions at the very top.
           cat > "$RUNNER_TEMP/translations-latest.py" <<'PYEOF'
           #!/usr/bin/env python3
-          """docs/ 内の *.md から、日本語以外の言語の「翻訳されている範囲の最新版」を拾い、
-          0-LATEST-TRANSLATIONS.md(docs ブランチの一番上に並ぶ名前)を作る。
-          Scans *.md in the given dir and builds 0-LATEST-TRANSLATIONS.md listing, per document and
-          language, the newest translated section found (even if older than the newest ja/en edit)."""
+          """docs/ 内の *.md から 0-LATEST-TRANSLATIONS.md(docs ブランチの一覧)を作る。"""
           import re, sys, os, glob
           d = sys.argv[1]
-          LANGS = [  # (code, 表示名, 見出しに含まれる語)
-           ("en","English",["English"]),("zh-Hans","简体中文",["简体中文","Simplified"]),
-           ("zh-Hant","繁體中文",["繁體中文","Traditional"]),("ko","한국어",["한국어"]),
-           ("de","Deutsch",["Deutsch","German"]),("fr","Français",["Français","French"]),
-           ("es","Español",["Español","Spanish"]),("pt","Português",["Português","Portuguese"]),
-           ("ru","Русский",["Русский","Russian"]),("ar","العربية",["العربية","Arabic"]),
-           ("fa","فارسی",["فارسی","Persian"])]
-          SUFFIX = {"German":"de","French":"fr","Spanish":"es","Portuguese":"pt","Russian":"ru","Arabic":"ar",
-           "Persian":"fa","Korean":"ko","Chinese":"zh-Hans","English":"en","Japanese":"ja"}
-          DIG = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+          LANGS = [("en","English",["English"])]  # (code, 表示名, 見出しに含まれる語)
+          SUFFIX = {"English":"en","Japanese":"ja"}
           dated = re.compile(r"^##\s+(\d{4}-\d{2}-\d{2})")
           head = re.compile(r"^#{3,4}\s+(.*)")
           rows = []
@@ -67,7 +56,6 @@ jobs:
               if name.startswith("0-LATEST") or name == "INSTALLERS.md": continue
               cur = ""; ja = ""; best = {}
               for line in open(f, encoding="utf-8", errors="replace"):
-                  line = line.translate(DIG)
                   m = dated.match(line)
                   if m:
                       cur = m.group(1); ja = max(ja, cur); continue
@@ -81,8 +69,8 @@ jobs:
                   best.setdefault(SUFFIX[m.group(1)], "(file)")
               if best or ja: rows.append((name, ja, best))
           out = ["# Latest translations / 翻訳されている範囲の最新版", "",
-           "日本語・英語が常に最新の版です。ほかの言語は毎回は翻訳せず、翻訳済みの範囲の最新版を下に示します(最新の編集より古いことがあります。AI翻訳・ネイティブ確認前)。",
-           "Japanese and English are always the newest. Other languages are not translated every time; this lists the newest translated section found (it may lag behind the latest edit; AI-translated, not yet native-checked).", ""]
+           "日本語・英語が最新の版です。",
+           "Japanese and English are the current versions.", ""]
           for name, ja, best in rows:
               out += [f"## {name}", "", f"- 日本語 / ja: {ja or '-'} (latest)"]
               for code, label, _ in LANGS:
