@@ -14,3 +14,21 @@
 ## 2026-11-30 公平な受付の方針 / Fair admission policy
 **日本語**: 共有の推論基盤は、サイトごとに公平に受け付ける。重い呼び出しは同時実行・待ち行列・サイト別の上限・待ち時間・実行時間で制限し、超えたら 429/503/504 を返す。観測は読み取り専用の `AdmissionStats` だけで行い、サイト名と件数のみを出す(質問文や個人情報は出さない)。
 **English**: The shared inference base admits requests fairly per site. Heavy calls are limited by concurrency, queue length, a per-site cap, wait time and execution time, and return 429/503/504 beyond them. Observation is through the read-only `AdmissionStats` only, exposing site names and counts (never prompts or personal data).
+
+## aruaru-llm の機能目標と鍵の扱い (2026-12-29 追記) / aruaru-llm features and key handling
+**日本語(目標・未実装を含む)**
+- チャット形式。ファイル添付に対応。
+- アプリ版: Windows・macOS・Linux・Android(スマホ・タブレット)・iPhone・iPad。Linux サーバーでも動く。
+- 利用者が指定したローカルの鍵・トークンのファイルを読み、VPS・レンタルサーバー・GitHub への push・アップロード・ダウンロード、ファイルの読み書きを自動化する。
+**鍵の扱い(守る決まり)**
+- 読むのは利用者が指定したファイルだけ。勝手に探し回らない。
+- 中身を画面・ログ・コミットに出さず、AI の提供元にも送らない。
+- push・アップロード・配備・削除は、送り先と内容を見せて、利用者の了承後に実行する(許可範囲を事前に決めた自動化は、その範囲内だけ)。
+**English (goals, not all implemented)**
+- Chat interface with file attachments.
+- Apps for Windows, macOS, Linux, Android (phones and tablets), iPhone and iPad; also runs on Linux servers.
+- Reads key or token files the user points to, and automates push, upload, download and file read/write for a VPS, rental server or GitHub.
+**Key handling (rules)**
+- Read only the files the user names; never search for keys.
+- Never show their contents on screen, in logs or in commits, and never send them to an AI provider.
+- Show the destination and content and get approval before push, upload, deploy or delete (pre-approved automation stays within its stated scope).
