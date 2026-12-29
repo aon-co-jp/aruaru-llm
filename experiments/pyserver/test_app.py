@@ -38,3 +38,10 @@ def test_model_must_be_local(monkeypatch):
     monkeypatch.setenv("ARUARU_MODEL_URL", "https://api.example.com/v1")
     with pytest.raises(ValueError):
         model.model_url()
+
+
+def test_worker_needs_a_token(monkeypatch):
+    monkeypatch.setenv("ARUARU_WORKER_TOKEN", "t" * 32)
+    body = {"name": "pc1", "device": "pc", "abilities": ["python"]}
+    assert client.post("/aruaru.Work/Take", json=body).status_code == 401
+    assert client.post("/aruaru.Work/Take", json=body, headers={"x-worker-token": "t" * 32}).json() == {"job": None}

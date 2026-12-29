@@ -1,0 +1,43 @@
+import dispatch
+
+
+class Clock:
+    t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def make():
+    clock = Clock()
+    d = dispatch.Dispatcher(now=clock)
+    d.heartbeat("pc1", "pc", ["python", "git", "rust", "model"])
+    d.heartbeat("vps1", "vps", ["python", "git", "rust"])
+    return d, clock
+
+
+def test_pc_first_then_vps_when_pc_is_gone():
+    d, clock = make()
+    job = d.submit("test", {})
+    assert d.take("vps1") is None
+    assert d.take("pc1")["id"] == job
+    clock.t += 100
+    d.heartbeat("vps1", "vps", ["python", "git"])
+    assert d.take("vps1")["id"] == job
+    assert not d.report("pc1", job, True, "late")
+
+
+def test_vps_never_builds_rust():
+    d, clock = make()
+    d.submit("rust-build", {})
+    clock.t += 100
+    d.heartbeat("vps1", "vps", ["rust"])
+    assert d.take("vps1") is None
+
+
+def test_user_changes_devices():
+    d, _ = make()
+    d.prefer(["vps", "pc"])
+    d.submit("test", {})
+    assert d.take("pc1") is None
+    assert d.take("vps1") is not None

@@ -1,0 +1,74 @@
+"""Distribute jobs over devices: PC first, then VPS, tablet, phone. The user can change the order.
+分散処理: PC を優先し、使えなければ VPS・タブレット・スマホへ。順番はユーザーが変更できる。
+Workers pull jobs (no inbound access to them is needed). Only fixed job kinds, never shell commands.
+State is kept in memory; a restart forgets the queue."""
+import itertools
+import time
+
+DEVICES = ("pc", "vps", "tablet", "phone")
+KINDS = {"code": {"model"}, "test": {"python"}, "autodebug": {"python", "git"},
+         "rust-build": {"rust"}, "light": set()}
+ALIVE = 90
+LEASE = 1800
+
+
+class Dispatcher:
+    def __init__(self, now=time.time):
+        self.now = now
+        self.order = list(DEVICES)
+        self.workers = {}
+        self.jobs = {}
+        self.ids = itertools.count(1)
+
+    def heartbeat(self, name, device, abilities):
+        if device not in DEVICES:
+            raise ValueError("unknown device")
+        abilities = set(abilities)
+        if device == "vps":
+            abilities.discard("rust")  # policy: never build Rust on the VPS
+        self.workers[name] = {"device": device, "abilities": abilities, "seen": self.now()}
+
+    def prefer(self, order):
+        """The user chooses which devices to use and in which order."""
+        if not order or len(set(order)) != len(order) or not set(order) <= set(DEVICES):
+            raise ValueError("order must list devices without duplicates")
+        self.order = list(order)
+
+    def submit(self, kind, payload):
+        if kind not in KINDS:
+            raise ValueError("unknown job kind")
+        job_id = next(self.ids)
+        self.jobs[job_id] = {"id": job_id, "kind": kind, "payload": payload, "state": "waiting",
+                             "worker": None, "taken": 0, "result": None}
+        return job_id
+
+    def _alive(self, worker):
+        return self.now() - worker["seen"] <= ALIVE
+
+    def _best(self, kind):
+        able = [(self.order.index(w["device"]), name) for name, w in self.workers.items()
+                if w["device"] in self.order and self._alive(w) and KINDS[kind] <= w["abilities"]]
+        return min(able)[0] if able else None
+
+    def take(self, name):
+        """The job for this worker, or None while a better device is able to do it."""
+        worker = self.workers.get(name)
+        if worker is None or worker["device"] not in self.order:
+            return None
+        rank = self.order.index(worker["device"])
+        for job in self.jobs.values():
+            if job["state"] == "running":
+                holder = self.workers.get(job["worker"])
+                if holder is None or not self._alive(holder) or self.now() - job["taken"] > LEASE:
+                    job.update(state="waiting", worker=None)
+            if job["state"] == "waiting" and KINDS[job["kind"]] <= worker["abilities"] and self._best(job["kind"]) == rank:
+                job.update(state="running", worker=name, taken=self.now())
+                return dict(job)
+        return None
+
+    def report(self, name, job_id, ok, result):
+        job = self.jobs.get(job_id)
+        if job is None or job["state"] != "running" or job["worker"] != name:
+            return False
+        job.update(state="done" if ok else "failed", result=result)
+        return True

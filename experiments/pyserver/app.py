@@ -1,4 +1,6 @@
 """aruaru-llm の Python 試作(FastAPI)。呼び出しは POST + JSON だけ。"""
+import hmac
+import os
 from pathlib import Path
 
 import httpx
@@ -7,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 import auth
+import dispatch
 import model
 import monitor
 
@@ -69,3 +72,67 @@ def write(body: Task, authorization: str = Header(default="")):
         return {"code": model.write_code(body.task)}
     except (ValueError, KeyError, httpx.HTTPError):
         raise HTTPException(status_code=503, detail="local model server is not available")
+
+
+work = dispatch.Dispatcher()
+
+
+class Order(BaseModel):
+    order: list[str]
+
+
+class Job(BaseModel):
+    kind: str
+    payload: dict = {}
+
+
+class Heartbeat(BaseModel):
+    name: str
+    device: str
+    abilities: list[str]
+
+
+class Report(BaseModel):
+    name: str
+    job_id: int
+    ok: bool
+    result: str = ""
+
+
+def require_worker(token):
+    expected = os.environ.get("ARUARU_WORKER_TOKEN", "")
+    if len(expected) < 32 or not hmac.compare_digest(expected.encode(), token.encode()):
+        raise HTTPException(status_code=401, detail="worker token required")
+
+
+def checked(action):
+    try:
+        return action()
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.post("/aruaru.Work/SetDevices")
+def set_devices(body: Order, authorization: str = Header(default="")):
+    require_login(authorization)
+    checked(lambda: work.prefer(body.order))
+    return {"order": work.order}
+
+
+@app.post("/aruaru.Work/Submit")
+def submit(body: Job, authorization: str = Header(default="")):
+    require_login(authorization)
+    return {"job_id": checked(lambda: work.submit(body.kind, body.payload))}
+
+
+@app.post("/aruaru.Work/Take")
+def take(body: Heartbeat, x_worker_token: str = Header(default="")):
+    require_worker(x_worker_token)
+    checked(lambda: work.heartbeat(body.name, body.device, body.abilities))
+    return {"job": work.take(body.name)}
+
+
+@app.post("/aruaru.Work/Report")
+def report(body: Report, x_worker_token: str = Header(default="")):
+    require_worker(x_worker_token)
+    return {"accepted": work.report(body.name, body.job_id, body.ok, body.result[:20000])}

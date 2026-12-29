@@ -1184,3 +1184,7 @@ Remote development: one web app first. Phone/web → aruaru-llm on the VPS (queu
 ## 2026-12-29 Python+FastAPI へ変更 / Switch to Python + FastAPI
 - 日本語: 開発は Python+FastAPI(`experiments/pyserver`)で進め、pl2pl で RPoem+RFastAPI へ変換して両方を直す。コードの書き手は PC のローカルモデル。作業は PC の `F:\sandbox`。aruaru.tokyo と audiocafe.tokyo はログインも DB もないため、Python・Rust・フレームワークを使わない(現状はまだ Rust と PHP で配信中)。
 - English: development moves to Python + FastAPI (`experiments/pyserver`), converted with pl2pl to RPoem + RFastAPI and fixing both. A local model on the PC writes code. Work happens in `F:\sandbox` on the PC. aruaru.tokyo and audiocafe.tokyo have no login or database, so they should use no Python, Rust or framework (today they are still served by Rust and PHP).
+
+## 2026-12-29 開発はローカルPCが主 / The local PC is the main development machine
+- 日本語: 開発はローカル PC(`F:\sandbox`)を主にする。使えないときは VPS・タブレット・スマホを使う分散処理にする(VPS は Rust をビルドしない)。使う端末はユーザーが変更できる。再開:「作業フォルダ f:\sandbox 再開して」。試作は `experiments/pyserver/dispatch.py`。
+- English: develop on the local PC (`F:\sandbox`) first; when it is unavailable, distribute work to the VPS, tablets and phones (the VPS never builds Rust). The user can change the devices. Resume with "resume in f:\sandbox". Prototype: `experiments/pyserver/dispatch.py`.
