@@ -25,3 +25,7 @@ Rust の共有 AI 応答 HTTP サービス(e5-small で意図分類、M2M100 で
 ## 公開先の方針(計画・未実施) / Hosting plan (not done)
 - 日本語: 完成後は `alama.tokyo` で運用。再起動後は自動復帰。毎朝6時(JST)に新版を確認して自動更新(手元で作った配布版を検証して入替え、失敗時は戻す)。`easy-web.tokyo/aruaru-llm` は日英の紹介とダウンロードリンクにする。`alama.tokyo` はDNS未設定の可能性(クラウド側で名前解決できず)。
 - English: run on `alama.tokyo` once complete, restart after reboots, check for a newer release at 06:00 JST daily and update itself (verified prebuilt release, roll back on failure). `easy-web.tokyo/aruaru-llm` becomes a JA/EN introduction with download links. `alama.tokyo` did not resolve from the cloud (DNS may be unset).
+
+## スマホ計測と作業プログラム (2026-12-30) / Phone results and worker
+- 日本語: Android(A78×4+A55×4、メモリー11.2GiB)で open-cpu を実測。NEON の RAID 用計算は1コアで約4.8倍、4コアが最速(23,686 MiB/s、内積33.4 GFLOP/s)で7コアは低下。スマホに任せる仕事は4本まで。処理の優先順は PC、スマホ、クラウド(重い仕事はスマホに回さない)。作業プログラムは aruaru-llm の `experiments/pyserver/worker.py`(軽い仕事のみ、https サーバー未公開)。
+- English: open-cpu measured on an Android phone (4x A78 + 4x A55, 11.2 GiB). NEON GF math is about 4.8x faster on one core; 4 threads were fastest (23,686 MiB/s, dot 33.4 GFLOP/s), 7 were slower, so use at most 4 on the phone. Priority: PC, phone, cloud (no heavy jobs on phones). Worker: aruaru-llm `experiments/pyserver/worker.py` (light jobs only; no https server published yet).
