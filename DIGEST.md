@@ -41,3 +41,7 @@ One item at a time, pass condition first, commit and push once automated tests p
 Remote development: one web app first. Phone/web → aruaru-llm on the VPS (queue only) → PC worker (pulls jobs) → work branch → approval → main → VPS pulls. No VPS SSH key in the web app; repo-limited GitHub token; never show, log or send secrets to AI; login with 2FA; approval for merge, deploy and delete. Open decision: which model writes code (a larger local model on the PC, or the user's own external API key), since aruaru-llm cannot yet write useful code.
 
 **追記 2026-12-29**: open-easy-web に Cloudflare の動的DNS(自分のドメインの A/AAAA 更新、ローカルモード)を実装済み。Tunnel は未実装。 / Cloudflare dynamic DNS for your own domain is implemented in open-easy-web local mode; Tunnel is not.
+
+## 2026-12-29 開発はローカルPCが主 / The local PC is the main development machine
+- 日本語: 開発はローカル PC(`F:\sandbox`)を主にする。使えないときは VPS・タブレット・スマホを使う分散処理にする(VPS は Rust をビルドしない)。使う端末はユーザーが変更できる。再開:「作業フォルダ f:\sandbox 再開して」。試作は `experiments/pyserver/dispatch.py`。
+- English: develop on the local PC (`F:\sandbox`) first; when it is unavailable, distribute work to the VPS, tablets and phones (the VPS never builds Rust). The user can change the devices. Resume with "resume in f:\sandbox". Prototype: `experiments/pyserver/dispatch.py`.
