@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 import auth
@@ -14,7 +14,7 @@ import model
 import monitor
 import rust_bridge
 
-app = FastAPI(title="aruaru-llm prototype")
+app = FastAPI(title="aruaru-llm prototype", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 class CodeRequest(BaseModel):
@@ -149,3 +149,42 @@ def rust_method(method: str, body: dict, authorization: str = Header(default="")
         return JSONResponse(response.json(), status_code=response.status_code)
     except (ValueError, httpx.HTTPError):
         raise HTTPException(status_code=503, detail="the Rust version is not available")
+
+
+# 同じドメインで前からあるサイトを残す: 知らない経路は ARUARU_HOME_URL へそのまま渡す。
+# Keep the site that already lives on this domain: unknown paths go to ARUARU_HOME_URL unchanged.
+HOP = {"connection", "keep-alive", "transfer-encoding", "upgrade", "te", "trailer", "content-length",
+       "content-encoding", "proxy-authorization", "proxy-authenticate"}
+
+
+async def pass_to_home(request: Request, path: str) -> Response:
+    base = os.environ.get("ARUARU_HOME_URL", "")
+    if not base:
+        raise HTTPException(status_code=404, detail="Not Found")
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > 10_000_000:
+            raise HTTPException(status_code=413, detail="too large")
+    url = httpx.URL(base).copy_with(path=path, query=request.url.query.encode() or None)
+    headers = [(k, v) for k, v in request.headers.items() if k.lower() not in HOP]
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            reply = await client.request(request.method, url, headers=headers, content=bytes(body))
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="the previous site is not available")
+    out = Response(reply.content, status_code=reply.status_code)
+    for key, value in reply.headers.multi_items():
+        if key.lower() not in HOP:
+            out.headers.append(key, value)
+    return out
+
+
+@app.api_route("/home", methods=["GET", "HEAD"])
+async def previous_top(request: Request):
+    return await pass_to_home(request, "/")
+
+
+@app.api_route("/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+async def previous_site(path: str, request: Request):
+    return await pass_to_home(request, "/" + path)

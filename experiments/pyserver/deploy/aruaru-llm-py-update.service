@@ -1,0 +1,6 @@
+[Unit]
+Description=Update aruaru-llm (Python) if there is a new version
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/aruaru-llm-py/current/deploy/update.sh

@@ -1,0 +1,22 @@
+[Unit]
+Description=aruaru-llm (Python) on 127.0.0.1:8190
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/aruaru-llm-py/current
+Environment=ARUARU_HOME_URL=http://127.0.0.1:3000
+Environment=PYTHONDONTWRITEBYTECODE=1
+# 秘密(SMTP、合言葉)はここに置く。無くても起動する。 / secrets live here; optional.
+EnvironmentFile=-/etc/aruaru-llm-py.env
+ExecStart=/opt/aruaru-llm-py/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8190
+Restart=always
+RestartSec=3
+MemoryMax=200M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

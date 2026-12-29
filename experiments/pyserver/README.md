@@ -33,3 +33,7 @@ uvicorn app:app --host 127.0.0.1
 - `ARUARU_WORKER_TOKEN=... python worker.py https://サーバー --name myphone`
 - 日本語: 追加インストール不要。軽い仕事(応答確認・文法確認)だけで、受け取った内容は実行しない。https のサーバーが必要(公開サーバーは未設置で、スマホでの実行は未確認)。
 - English: standard library only. Light tasks (ping, syntax check); never executes what it receives. Needs an https server (none published yet; not run on a phone).
+
+## runo.tokyo への配備 / Deployment at runo.tokyo
+- 日本語: `deploy/` のユニットで 127.0.0.1:8190 に常駐。`/` が aruaru-llm、知らない経路は前のサイト(`ARUARU_HOME_URL`)、前のトップは `/home`。毎朝6時に更新を確認し、試験に通った版だけに切り替える。SMTP 未設定の間はログインできない。
+- English: runs on 127.0.0.1:8190 via the units in `deploy/`. `/` is aruaru-llm, unknown paths go to the previous site (`ARUARU_HOME_URL`), its old top page is `/home`. Checks for updates daily at 06:00 and switches only if tests pass. Login is unavailable until SMTP is configured.
