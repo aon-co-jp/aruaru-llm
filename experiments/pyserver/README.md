@@ -28,3 +28,8 @@ uvicorn app:app --host 127.0.0.1
 - English: needs `cargo-audit`. Never commits or pushes. `--fix` runs the repository's code, so use it only on trusted ones. No scheduling or UI yet.
 - 分担 / Roles: open-sec が監査と掲載、aruaru-llm(PC)が修正。 open-sec audits and publishes; aruaru-llm on the PC fixes.
 - 端末の優先順 / Device order: PC → スマホ phone → タブレット tablet → クラウド cloud (vps)。重い処理はスマホに回さない / phones take only light jobs.
+
+## スマホの作業プログラム / Phone worker
+- `ARUARU_WORKER_TOKEN=... python worker.py https://サーバー --name myphone`
+- 日本語: 追加インストール不要。軽い仕事(応答確認・文法確認)だけで、受け取った内容は実行しない。https のサーバーが必要(公開サーバーは未設置で、スマホでの実行は未確認)。
+- English: standard library only. Light tasks (ping, syntax check); never executes what it receives. Needs an https server (none published yet; not run on a phone).
