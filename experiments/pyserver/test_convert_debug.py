@@ -29,3 +29,15 @@ def test_keeps_only_a_passing_fix():
         good = lambda _: "```python\ndef double(n):\n    return n * 2\n```"
         assert cd.fix(d / "m.py", "", d / "check.py", ask=good)
         assert "n * 2" in (d / "m.py").read_text()
+
+
+def test_report_sees_sub_folders_and_comment_todos():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp)
+        (d / "sub").mkdir()
+        (d / "sub" / "c.py").write_text('A = None  # TODO(rust2py): 定数の式\n'
+                                        'def f():\n    raise NotImplementedError("TODO(rust2py): `x` \\"q\\"")\n',
+                                        encoding="utf-8")
+        r = cd.report(d)
+        assert r["total"] == 2 and r["files"] == {"sub/c.py": 2}
+        assert r["reasons"]["定数の式"] == 1

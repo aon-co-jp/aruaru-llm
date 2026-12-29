@@ -18,7 +18,8 @@ import tempfile
 
 import model
 
-TODO = re.compile(r'NotImplementedError\("TODO\(rust2py\): (.*)"\)')
+# Both forms pl2pl writes: inside raise NotImplementedError("...") and in a trailing "# TODO" comment.
+TODO = re.compile(r'TODO\(rust2py\): ((?:[^"\\\n]|\\.)*)')
 KINDS = (
     ("match", r"\bmatch\b|=>"),
     ("async", r"\basync\b|\.await"),
@@ -36,18 +37,21 @@ def kind(source: str) -> str:
 
 def report(directory: pathlib.Path) -> dict:
     kinds = collections.Counter()
+    reasons = collections.Counter()
     files = {}
     broken = []
-    for path in sorted(directory.glob("*.py")):
+    for path in sorted(directory.rglob("*.py")):
+        name = path.relative_to(directory).as_posix()
         text = path.read_text(encoding="utf-8")
         try:
             ast.parse(text)
         except SyntaxError:
-            broken.append(path.name)
+            broken.append(name)
         found = TODO.findall(text)
-        files[path.name] = len(found)
+        files[name] = len(found)
+        reasons.update(found)
         kinds.update(kind(line) for line in found)
-    return {"files": files, "kinds": kinds, "broken": broken, "total": sum(files.values())}
+    return {"files": files, "kinds": kinds, "reasons": reasons, "broken": broken, "total": sum(files.values())}
 
 
 def extract_code(reply: str) -> str:
@@ -59,8 +63,10 @@ def passes(module: pathlib.Path, text: str, test: pathlib.Path) -> str:
     """Run the test against a candidate in a temporary copy. Returns "" on success."""
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
-        for path in module.parent.glob("*.py"):
-            shutil.copy(path, work / path.name)
+        # Packages next to the module are needed too, so copy sub-folders as well.
+        shutil.copytree(module.parent, work, dirs_exist_ok=True,
+                        ignore=lambda folder, names: [n for n in names
+                                                      if not n.endswith(".py") and not pathlib.Path(folder, n).is_dir()])
         shutil.copy(test, work / test.name)
         (work / module.name).write_text(text, encoding="utf-8")
         try:
@@ -112,7 +118,11 @@ def main() -> None:
     print(f"TODO total: {result['total']}  syntax errors: {len(result['broken'])}")
     for name, count in result["kinds"].most_common():
         print(f"  {name}: {count}")
-    for name, count in sorted(result["files"].items(), key=lambda item: item[1])[:10]:
+    print("most frequent reasons / 多い理由:")
+    for reason, count in result["reasons"].most_common(10):
+        print(f"  {count}: {reason}")
+    unfinished = [item for item in result["files"].items() if item[1]]
+    for name, count in sorted(unfinished, key=lambda item: item[1])[:10]:
         print(f"  near done: {name} {count}")
 
 
