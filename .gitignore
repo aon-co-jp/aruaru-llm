@@ -18,3 +18,5 @@
 
 # 実行時の知識ストア(復元はWEB/GitHubから自動)
 /data/knowledge/
+
+__pycache__/
