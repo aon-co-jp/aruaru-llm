@@ -33,3 +33,7 @@ Rust の共有 AI 応答 HTTP サービス(e5-small で意図分類、M2M100 で
 ## 公開ドメインの変更 (2026-12-30) / Domain change
 - 日本語: aruaru-llm の運用ドメインは alama.tokyo ではなく **aruaru.info** にする(上の alama.tokyo の記述は読み替える)。DNS の反映は未確認、配備は未実施。
 - English: aruaru-llm will run at **aruaru.info**, not alama.tokyo (read earlier alama.tokyo notes that way). DNS not yet visible; not deployed.
+
+## runo.tokyo へ配備 (2026-12-30) / Deployed at runo.tokyo
+- 日本語: 公開先は aruaru.info ではなく **https://runo.tokyo/**。Python 版を配備済み。前のトップは `/home`、他の経路は従来どおり。SMTP 未設定のためログイン不可。VPS の再起動試験は未実施。戻すには `/root/open-web-server/domains.toml.bak-20261230-014341` を復元して open-web-server を再起動。
+- English: published at **https://runo.tokyo/** (not aruaru.info). The old top page is at `/home`; other paths are unchanged. Login is unavailable until SMTP is set; reboot not tested. Revert by restoring that domains.toml backup and restarting open-web-server.
