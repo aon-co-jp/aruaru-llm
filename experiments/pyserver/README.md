@@ -26,3 +26,9 @@ uvicorn app:app --host 127.0.0.1
 - `python repo_audit.py DIR...`(監査)、`--fix`(更新し、`cargo test` に通った時だけ残す)
 - 日本語: `cargo-audit` が必要。commit と push はしない。`--fix` は対象のコードを実行するので、信頼できるリポジトリだけに使う。定期実行と画面からの操作は未実装。
 - English: needs `cargo-audit`. Never commits or pushes. `--fix` runs the repository's code, so use it only on trusted ones. No scheduling or UI yet.
+
+## 依存の脆弱性修正 / Fixing vulnerable dependencies
+- 分担: open-sec が監査して依頼を出し、aruaru-llm(PC)が直す。 / open-sec audits and reports; aruaru-llm on the PC fixes.
+- `python deps_fix.py request.json CHECKOUT`
+- 日本語: 試験に通った `Cargo.lock` だけ残し、失敗は元に戻す。commit / push はしない。`cargo test` はそのリポジトリのコードを実行するので、自分のリポジトリ専用。
+- English: keeps only a `Cargo.lock` that passes tests, restores it otherwise, never commits or pushes. `cargo test` runs the repository's code, so use it on your own repositories only.
