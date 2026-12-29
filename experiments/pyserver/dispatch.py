@@ -26,6 +26,8 @@ class Dispatcher:
         abilities = set(abilities)
         if device == "vps":
             abilities.discard("rust")  # policy: never build Rust on the VPS
+        if device == "phone":
+            abilities.clear()  # policy: heavy work goes to the PC; phones take only "light" jobs
         self.workers[name] = {"device": device, "abilities": abilities, "seen": self.now()}
 
     def prefer(self, order):

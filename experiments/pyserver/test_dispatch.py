@@ -41,3 +41,13 @@ def test_user_changes_devices():
     d.submit("test", {})
     assert d.take("pc1") is None
     assert d.take("vps1") is not None
+
+
+def test_phone_gets_only_light_jobs():
+    clock = Clock()
+    d = dispatch.Dispatcher(now=clock)
+    d.heartbeat("ph", "phone", ["python", "git", "model", "rust"])
+    d.submit("test", {})
+    assert d.take("ph") is None
+    light = d.submit("light", {})
+    assert d.take("ph")["id"] == light
