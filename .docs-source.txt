@@ -1,3 +1,3 @@
 source: aon-co-jp/aruaru-llm
-commit: 14f015d554bdc65e640108d12ae1f5095bbb68c2
-updated: 2026-12-29T07:35:00Z
+commit: f524e79c8c71c35bb7b47980c7623d9fc96ecc86
+updated: 2026-12-29T09:51:21Z

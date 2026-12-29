@@ -185,16 +185,16 @@ Japanese and English are always the newest. Other languages are not translated e
 
 ## PORTING.md
 
-- 日本語 / ja: 2026-12-03 (latest)
-- English / en: 2026-11-26 (older than 2026-12-03)
-- 简体中文 / zh-Hans: 2026-11-19 (older than 2026-12-03)
-- 繁體中文 / zh-Hant: 2026-11-19 (older than 2026-12-03)
-- 한국어 / ko: 2026-11-19 (older than 2026-12-03)
-- Deutsch / de: 2026-11-19 (older than 2026-12-03)
-- Français / fr: 2026-11-19 (older than 2026-12-03)
-- Español / es: 2026-11-19 (older than 2026-12-03)
-- Português / pt: 2026-11-19 (older than 2026-12-03)
-- Русский / ru: 2026-11-19 (older than 2026-12-03)
+- 日本語 / ja: 2026-12-29 (latest)
+- English / en: 2026-11-26 (older than 2026-12-29)
+- 简体中文 / zh-Hans: 2026-11-19 (older than 2026-12-29)
+- 繁體中文 / zh-Hant: 2026-11-19 (older than 2026-12-29)
+- 한국어 / ko: 2026-11-19 (older than 2026-12-29)
+- Deutsch / de: 2026-11-19 (older than 2026-12-29)
+- Français / fr: 2026-11-19 (older than 2026-12-29)
+- Español / es: 2026-11-19 (older than 2026-12-29)
+- Português / pt: 2026-11-19 (older than 2026-12-29)
+- Русский / ru: 2026-11-19 (older than 2026-12-29)
 - العربية / ar: not yet / まだ
 - فارسی / fa: not yet / まだ
 
