@@ -1180,3 +1180,7 @@ One item at a time, pass condition first, commit and push once automated tests p
 Remote development: one web app first. Phone/web → aruaru-llm on the VPS (queue only) → PC worker (pulls jobs) → work branch → approval → main → VPS pulls. No VPS SSH key in the web app; repo-limited GitHub token; never show, log or send secrets to AI; login with 2FA; approval for merge, deploy and delete. Open decision: which model writes code (a larger local model on the PC, or the user's own external API key), since aruaru-llm cannot yet write useful code.
 
 **追記 2026-12-29**: open-easy-web に Cloudflare の動的DNS(自分のドメインの A/AAAA 更新、ローカルモード)を実装済み。Tunnel は未実装。 / Cloudflare dynamic DNS for your own domain is implemented in open-easy-web local mode; Tunnel is not.
+
+## 2026-12-29 Python+FastAPI へ変更 / Switch to Python + FastAPI
+- 日本語: 開発は Python+FastAPI(`experiments/pyserver`)で進め、pl2pl で RPoem+RFastAPI へ変換して両方を直す。コードの書き手は PC のローカルモデル。作業は PC の `F:\sandbox`。aruaru.tokyo と audiocafe.tokyo はログインも DB もないため、Python・Rust・フレームワークを使わない(現状はまだ Rust と PHP で配信中)。
+- English: development moves to Python + FastAPI (`experiments/pyserver`), converted with pl2pl to RPoem + RFastAPI and fixing both. A local model on the PC writes code. Work happens in `F:\sandbox` on the PC. aruaru.tokyo and audiocafe.tokyo have no login or database, so they should use no Python, Rust or framework (today they are still served by Rust and PHP).

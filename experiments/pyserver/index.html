@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aruaru-llm 試作</title>
+<style>body{font-family:sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}input,textarea{width:100%;box-sizing:border-box;padding:.5rem;margin:.3rem 0}button{padding:.5rem 1rem}pre{white-space:pre-wrap}</style>
+<h1>aruaru-llm 試作 / prototype</h1>
+<section id="login">
+<input id="email" type="email" placeholder="email"><button id="send">コードを送る / Send code</button>
+<input id="code" inputmode="numeric" placeholder="6桁 / 6 digits"><button id="verify">ログイン / Log in</button>
+</section>
+<pre id="usage"></pre>
+<textarea id="task" rows="5" placeholder="作りたいもの / Task"></textarea><button id="write">コードを書く / Write code</button>
+<pre id="out"></pre>
+<script>
+let token = "";
+const $ = id => document.getElementById(id);
+async function call(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(body) });
+  const v = await r.json();
+  if (!r.ok) throw new Error(v.detail);
+  return v;
+}
+const show = e => { $("out").textContent = e.message; };
+$("send").onclick = () => call("/aruaru.Auth/RequestCode", { email: $("email").value }).then(() => { $("out").textContent = "送信を受け付けました / Requested"; }, show);
+$("verify").onclick = () => call("/aruaru.Auth/VerifyCode", { email: $("email").value, code: $("code").value }).then(v => {
+  token = v.token;
+  $("login").hidden = true;
+  setInterval(() => call("/aruaru.System/Usage", {}).then(u => {
+    const p = x => x === null ? "-" : x + "%";
+    $("usage").textContent = "CPU " + p(u.cpu_percent) + "  MEM " + p(u.memory_percent) + "  GPU " + p(u.gpu_percent) + "  VRAM " + p(u.vram_percent);
+  }, show), 3000);
+}, show);
+$("write").onclick = () => call("/aruaru.Code/Write", { task: $("task").value }).then(v => { $("out").textContent = v.code; }, show);
+</script>
+</html>
