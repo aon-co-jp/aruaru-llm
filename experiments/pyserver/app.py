@@ -5,13 +5,14 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 import auth
 import dispatch
 import model
 import monitor
+import rust_bridge
 
 app = FastAPI(title="aruaru-llm prototype")
 
@@ -136,3 +137,15 @@ def take(body: Heartbeat, x_worker_token: str = Header(default="")):
 def report(body: Report, x_worker_token: str = Header(default="")):
     require_worker(x_worker_token)
     return {"accepted": work.report(body.name, body.job_id, body.ok, body.result[:20000])}
+
+
+@app.post("/aruaru_llm.Llm/{method}")
+def rust_method(method: str, body: dict, authorization: str = Header(default="")):
+    require_login(authorization)
+    if method not in rust_bridge.METHODS:
+        raise HTTPException(status_code=404, detail="not available")
+    try:
+        response = rust_bridge.call(method, body)
+        return JSONResponse(response.json(), status_code=response.status_code)
+    except (ValueError, httpx.HTTPError):
+        raise HTTPException(status_code=503, detail="the Rust version is not available")
