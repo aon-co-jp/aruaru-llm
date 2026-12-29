@@ -21,3 +21,8 @@ uvicorn app:app --host 127.0.0.1
 - `python scaffold.py 出力先 --title "名前"`
 - 日本語: HTML・CSS・JS だけの Web サイトで、スマホのホーム画面にも追加できる(PWA)。アイコン画像とストア版アプリは未対応。端末では未確認。
 - English: a plain HTML/CSS/JS site that can be added to a phone home screen (PWA). No icons or store apps yet; not tried on a device.
+
+## リポジトリの監査と依存の更新 / Repository audit and dependency update
+- `python repo_audit.py DIR...`(監査)、`--fix`(更新し、`cargo test` に通った時だけ残す)
+- 日本語: `cargo-audit` が必要。commit と push はしない。`--fix` は対象のコードを実行するので、信頼できるリポジトリだけに使う。定期実行と画面からの操作は未実装。
+- English: needs `cargo-audit`. Never commits or pushes. `--fix` runs the repository's code, so use it only on trusted ones. No scheduling or UI yet.
