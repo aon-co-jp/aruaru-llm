@@ -21,3 +21,7 @@ Rust の共有 AI 応答 HTTP サービス(e5-small で意図分類、M2M100 で
 
 ## 再開
 主な開発機は `F:\sandbox`。「作業フォルダ f:\sandbox 再開して」
+
+## 公開先の方針(計画・未実施) / Hosting plan (not done)
+- 日本語: 完成後は `alama.tokyo` で運用。再起動後は自動復帰。毎朝6時(JST)に新版を確認して自動更新(手元で作った配布版を検証して入替え、失敗時は戻す)。`easy-web.tokyo/aruaru-llm` は日英の紹介とダウンロードリンクにする。`alama.tokyo` はDNS未設定の可能性(クラウド側で名前解決できず)。
+- English: run on `alama.tokyo` once complete, restart after reboots, check for a newer release at 06:00 JST daily and update itself (verified prebuilt release, roll back on failure). `easy-web.tokyo/aruaru-llm` becomes a JA/EN introduction with download links. `alama.tokyo` did not resolve from the cloud (DNS may be unset).
