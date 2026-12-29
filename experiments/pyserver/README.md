@@ -27,3 +27,4 @@ uvicorn app:app --host 127.0.0.1
 - 日本語: `cargo-audit` が必要。commit と push はしない。`--fix` は対象のコードを実行するので、信頼できるリポジトリだけに使う。定期実行と画面からの操作は未実装。
 - English: needs `cargo-audit`. Never commits or pushes. `--fix` runs the repository's code, so use it only on trusted ones. No scheduling or UI yet.
 - 分担 / Roles: open-sec が監査と掲載、aruaru-llm(PC)が修正。 open-sec audits and publishes; aruaru-llm on the PC fixes.
+- 端末の優先順 / Device order: PC → スマホ phone → タブレット tablet → クラウド cloud (vps)。重い処理はスマホに回さない / phones take only light jobs.

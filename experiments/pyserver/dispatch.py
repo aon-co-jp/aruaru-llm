@@ -1,11 +1,11 @@
-"""Distribute jobs over devices: PC first, then VPS, tablet, phone. The user can change the order.
-分散処理: PC を優先し、使えなければ VPS・タブレット・スマホへ。順番はユーザーが変更できる。
+"""Distribute jobs over devices: PC first, then phone, tablet, cloud (vps). The user can change the order.
+分散処理: PC を優先し、次にスマホ、タブレット、クラウド(vps)。重い処理はスマホに回さない。順番はユーザーが変更できる。
 Workers pull jobs (no inbound access to them is needed). Only fixed job kinds, never shell commands.
 State is kept in memory; a restart forgets the queue."""
 import itertools
 import time
 
-DEVICES = ("pc", "vps", "tablet", "phone")
+DEVICES = ("pc", "phone", "tablet", "vps")
 KINDS = {"code": {"model"}, "test": {"python"}, "autodebug": {"python", "git"},
          "rust-build": {"rust"}, "light": set()}
 ALIVE = 90

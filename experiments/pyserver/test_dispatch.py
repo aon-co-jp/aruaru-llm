@@ -51,3 +51,13 @@ def test_phone_gets_only_light_jobs():
     assert d.take("ph") is None
     light = d.submit("light", {})
     assert d.take("ph")["id"] == light
+
+
+def test_order_is_pc_phone_then_cloud():
+    clock = Clock()
+    d = dispatch.Dispatcher(now=clock)
+    d.heartbeat("cloud", "vps", [])
+    d.heartbeat("ph", "phone", [])
+    d.submit("light", {})
+    assert d.take("cloud") is None
+    assert d.take("ph") is not None
