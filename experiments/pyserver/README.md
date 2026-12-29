@@ -16,3 +16,8 @@ uvicorn app:app --host 127.0.0.1
 - 修正 / fix: `python convert_debug.py DIR --fix MODULE --rust file.rs --test test.py`
 - 日本語: 直し案は PC のローカルモデルが書く。文法が通り、TODO が減り、人が書いたテストに通ったときだけ残す。モデルは未設定で、実モデルでは未確認。
 - English: a local model on the PC proposes the fix; kept only if it parses, has fewer TODOs and passes a human-written test. No model is set up yet, so untested with a real one. The test runs the generated code on this PC, so read it first for untrusted input.
+
+## Web サイト / スマホアプリのひな形 / Website and phone app scaffold
+- `python scaffold.py 出力先 --title "名前"`
+- 日本語: HTML・CSS・JS だけの Web サイトで、スマホのホーム画面にも追加できる(PWA)。アイコン画像とストア版アプリは未対応。端末では未確認。
+- English: a plain HTML/CSS/JS site that can be added to a phone home screen (PWA). No icons or store apps yet; not tried on a device.
