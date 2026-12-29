@@ -494,3 +494,15 @@ Reading into `serde_json::Value` gives almost no speed-up even with SIMD (188 ms
 ## 2026-11-21 Update: KV cache really stored as INT8
 - With `QWEN_KV_INT8=1` the KV cache is now **actually stored** as INT8 with one scale per head per token (`open-cuda` 2ba4b5f). On Qwen2.5-1.5B perplexity went 7.079 to 7.159 (about +1%); on other text 12.1 to 11.8 (within noise). KV memory is about 1/4 of f32 (a head_dim 64 test shows more than a 3x reduction).
 - Still open: an end-to-end run of `ARUARU_LLM_PRECISION=auto` on a real server. Translations are AI-made and not yet checked by native speakers.
+
+## aruaru-llm の目標と Web 開発の進め方 (2026-12-29 追記) / Goals and web workflow
+**日本語(目標・未達を含む)**
+- Google と GitHub で調査しながら、ChatGPT や Codex に似たオープンソース版の良い所を取り入れる(ハイブリッド)。取り込む前にライセンスを確認する。
+- PC・タブレット・スマホ対応の Web サイト、スマホアプリ、組み込みアプリ、デバイスドライバー、OS の自動開発と自動 DEBUG。Claude や Codex が無くても使えることを目指す。
+- 上達は自動の合否判定で測る。最初の課題: お知らせ欄の追加、動画一覧ページ、検索・翻訳欄、壊れたページの修理。
+- Web サイト: 素人が触るのは HTML・CSS・一部の JavaScript だけ。Python を直したら RMojo(+RFastAPI)と結果を比べ、完全に一致するまで公開は Python 版。
+**English (goals, not all achieved)**
+- Research with Google and GitHub and combine the strengths of open-source tools similar to ChatGPT and Codex; check licences first.
+- Build and debug websites (PC, tablet, phone), phone apps, embedded apps, device drivers and operating systems, without needing Claude or Codex.
+- Measure progress by automated pass/fail tasks: add a news block, a video list page, search and translation boxes, repair a broken page.
+- Websites: amateurs edit only HTML, CSS and some JavaScript. After a Python change, compare with RMojo (+RFastAPI); publish the Python version until they match exactly.
