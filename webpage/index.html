@@ -37,13 +37,47 @@ footer{margin-top:40px;color:var(--sub);font-size:.88rem}
 <p class="tag">ローカルで動くAI(LLM)サーバー。日本語検索・OCR・要約などを、あなたのPC/サーバー内だけで。</p>
 <p class="en">A local AI (LLM) server: Japanese search, OCR, summarisation and more - running only on your own PC or server.</p>
 
-<h2>ダウンロード / Download <small>(v0.2.4)</small></h2>
-<p><a class="btn" href="https://github.com/aon-co-jp/aruaru-llm/releases/tag/v0.2.4">最新のリリースページ / Release page (GitHub)</a></p>
+<h2>このページで試す / Try it here</h2>
+<p><input id="q" maxlength="200" size="24" placeholder="文章か検索語 / text or query"> <button id="tr">英語に翻訳 / Translate</button> <button id="se">検索 / Search</button></p>
+<div id="out" aria-live="polite"></div>
+<p><small>入力した内容はこのサーバーへ送られます。回数制限があります。秘密は入力しないでください。 / Input is sent to this server; rate limited; do not enter secrets.</small></p>
+<script>
+(function () {
+  var out = document.getElementById("out"), q = document.getElementById("q");
+  function line(text, href) {
+    var p = document.createElement("p"), n = document.createElement(href ? "a" : "span");
+    n.textContent = text;
+    if (href) { n.href = href; n.rel = "noopener noreferrer"; }
+    p.appendChild(n); out.appendChild(p);
+  }
+  function call(path, body, show) {
+    if (!q.value.trim()) return;
+    out.textContent = "…";
+    fetch("/aruaru-api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (d) { out.textContent = ""; show(d); })
+      .catch(function (e) { out.textContent = e === 429 ? "混み合っています。少し待ってください / Too many requests" : "いまは使えません / Unavailable"; });
+  }
+  document.getElementById("tr").onclick = function () {
+    call("aruaru_llm.Llm/Translate", { text: q.value, target_lang: "en" }, function (d) { line(d.translation || d.translated || d.text || "—"); });
+  };
+  document.getElementById("se").onclick = function () {
+    call("aruaru_search.Search/Search", { q: q.value, n: 5 }, function (d) {
+      (d.results || d.items || []).forEach(function (x) {
+        line(x.title || x.url, /^https?:\/\//.test(x.url || "") ? x.url : null);
+      });
+    });
+  };
+})();
+</script>
+
+<h2>ダウンロード / Download <small>(v0.2.7)</small></h2>
+<p><a class="btn" href="https://github.com/aon-co-jp/aruaru-llm/releases/tag/v0.2.7">最新のリリースページ / Release page (GitHub)</a></p>
 <table>
 <tr><th>対象 / For</th><th>ファイル / File</th><th>SHA-256</th></tr>
-<tr><td>Windows</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.4/aruaru-llm-installer.exe">aruaru-llm-installer.exe</a> (5.4 MB)</td><td class="hash">6205cc761a05cf707227fa4eb22512fc7a2e261e282af2da46101b6923cf4a68</td></tr>
-<tr><td>Linux (64bit)</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.4/aruaru-llm-linux-x86_64.tar.gz">aruaru-llm-linux-x86_64.tar.gz</a> (5.9 MB)</td><td class="hash">33eaf2656c6b0e4208657648cae6b71839f92468df0dee7b540d5bbc1767b556</td></tr>
-<tr><td>Windows</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.4/aruaru-llm-windows-x86_64.zip">aruaru-llm-windows-x86_64.zip</a> (5.6 MB)</td><td class="hash">ff0cdc4ac795e1d778d1f5e8e2cf0dfaa1114871281bd8097727826598883d2a</td></tr>
+<tr><td>Windows</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.7/aruaru-llm-windows-x86_64-installer.exe">aruaru-llm-windows-x86_64-installer.exe</a> (5.4 MB)</td><td class="hash">6205cc761a05cf707227fa4eb22512fc7a2e261e282af2da46101b6923cf4a68</td></tr>
+<tr><td>Linux (64bit)</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.7/aruaru-llm-linux-x86_64.tar.gz">aruaru-llm-linux-x86_64.tar.gz</a> (5.9 MB)</td><td class="hash">33eaf2656c6b0e4208657648cae6b71839f92468df0dee7b540d5bbc1767b556</td></tr>
+<tr><td>Windows</td><td><a href="https://github.com/aon-co-jp/aruaru-llm/releases/download/v0.2.7/aruaru-llm-windows-x86_64.zip">aruaru-llm-windows-x86_64.zip</a> (5.6 MB)</td><td class="hash">ff0cdc4ac795e1d778d1f5e8e2cf0dfaa1114871281bd8097727826598883d2a</td></tr>
 </table>
 <p class="en">署名のない開発用のビルドの場合があります。ダウンロードしたら、上の SHA-256 と一致するか確かめてください。 / Some builds are unsigned - please verify the SHA-256 after downloading.</p>
 
