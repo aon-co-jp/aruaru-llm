@@ -10,3 +10,9 @@ uvicorn app:app --host 127.0.0.1
 - 環境変数: `ARUARU_ALLOWED_EMAILS` `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM` `ARUARU_MODEL_URL` `ARUARU_MODEL`
 - `ARUARU_RUST_URL` を設定すると、Rust版の会話・生成・翻訳・分類・知識検索・OCRをログイン後 `/aruaru_llm.Llm/*` で中継(設定変更・テナント・導入・外部AIは中継しない。実接続は未試験)。
 - 未実装: SMS、open-cpu監視(今は psutil+nvidia-smi)、RFold組込、リモート処理、各アプリ。
+
+## 変換ミスの自動DEBUG / Auto-debug for conversion mistakes
+- 集計 / report: `python convert_debug.py 変換先フォルダ`
+- 修正 / fix: `python convert_debug.py DIR --fix MODULE --rust file.rs --test test.py`
+- 日本語: 直し案は PC のローカルモデルが書く。文法が通り、TODO が減り、人が書いたテストに通ったときだけ残す。モデルは未設定で、実モデルでは未確認。
+- English: a local model on the PC proposes the fix; kept only if it parses, has fewer TODOs and passes a human-written test. No model is set up yet, so untested with a real one. The test runs the generated code on this PC, so read it first for untrusted input.
