@@ -29,3 +29,7 @@ Rust の共有 AI 応答 HTTP サービス(e5-small で意図分類、M2M100 で
 ## スマホ計測と作業プログラム (2026-12-30) / Phone results and worker
 - 日本語: Android(A78×4+A55×4、メモリー11.2GiB)で open-cpu を実測。NEON の RAID 用計算は1コアで約4.8倍、4コアが最速(23,686 MiB/s、内積33.4 GFLOP/s)で7コアは低下。スマホに任せる仕事は4本まで。処理の優先順は PC、スマホ、クラウド(重い仕事はスマホに回さない)。作業プログラムは aruaru-llm の `experiments/pyserver/worker.py`(軽い仕事のみ、https サーバー未公開)。
 - English: open-cpu measured on an Android phone (4x A78 + 4x A55, 11.2 GiB). NEON GF math is about 4.8x faster on one core; 4 threads were fastest (23,686 MiB/s, dot 33.4 GFLOP/s), 7 were slower, so use at most 4 on the phone. Priority: PC, phone, cloud (no heavy jobs on phones). Worker: aruaru-llm `experiments/pyserver/worker.py` (light jobs only; no https server published yet).
+
+## 公開ドメインの変更 (2026-12-30) / Domain change
+- 日本語: aruaru-llm の運用ドメインは alama.tokyo ではなく **aruaru.info** にする(上の alama.tokyo の記述は読み替える)。DNS の反映は未確認、配備は未実施。
+- English: aruaru-llm will run at **aruaru.info**, not alama.tokyo (read earlier alama.tokyo notes that way). DNS not yet visible; not deployed.
