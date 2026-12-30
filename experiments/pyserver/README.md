@@ -47,3 +47,7 @@ uvicorn app:app --host 127.0.0.1
 
 **LLM とマイニング(2026-12-30)**: PC の worker を `--llm` で起動すると `llm` の仕事をこの PC のモデルだけで処理。`--miner-command "open-mining run -- <マイナー> ..."` を持ち主が指定した PC だけが `mining`(start/stop/status)を受ける。命令はサーバーから変えられない。スマホ・タブレット・ウェブの訪問者はマイニングしない。実モデル・実マイナーでは未試験。
 **LLM and mining**: start the PC worker with `--llm` to answer `llm` jobs with the local model only. Only a PC whose owner passed `--miner-command "open-mining run -- <miner> ..."` takes `mining` jobs (start/stop/status); the server cannot change the command. Phones, tablets and web visitors never mine. Not yet tried with a real model or miner.
+
+## スマホ・タブレットの通信と許可 / Connections and permission
+**日本語**: `worker.py` は接続を自動で判別します(PCとUSB直結・Wi-Fi・Bluetooth・モバイル通信)。モバイル通信と判別できない接続は、その接続に切り替わるたびに(起動のたびにも)許可を聞き、保存しません。Wi-Fi・Bluetooth・USBは最初の1回だけです(`~/.aruaru-consent.json`)。14言語を画面いっぱいに表示し、許可がなければ何も送りません。画面は Termux などの端末画面です。実機は未確認。
+**English**: `worker.py` detects the connection (USB to the PC, Wi-Fi, Bluetooth, mobile data). On mobile data or an unknown connection it asks each time the device goes onto it (and on each start) and does not save the answer; Wi-Fi, Bluetooth and USB are asked once (`~/.aruaru-consent.json`). The question fills the terminal screen in 14 languages, and nothing is sent without a yes. Not yet tried on a real device.

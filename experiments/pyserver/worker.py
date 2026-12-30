@@ -20,6 +20,8 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+from consent import Consent
+
 
 def check_url(url: str) -> str:
     """The token must not travel in clear text."""
@@ -124,10 +126,12 @@ def handle(job: dict, llm=False, miner=None):
     return False, "unknown task"
 
 
-def once(base: str, token: str, name: str, device: str, send=post, llm=False, miner=None) -> bool:
+def once(base: str, token: str, name: str, device: str, send=post, llm=False, miner=None, allowed=lambda: True) -> bool:
     """Take and finish one job. False when there is nothing to do."""
     abilities = (["model"] if llm else []) + (["mining"] if miner and miner.command else [])
     beat = {"name": name, "device": device, "abilities": abilities}
+    if not allowed():
+        return False  # nothing is sent without permission
     job = send(base + "/aruaru.Work/Take", token, beat).get("job")
     if not job:
         return False
@@ -136,9 +140,12 @@ def once(base: str, token: str, name: str, device: str, send=post, llm=False, mi
     work.start()
     work.join(30)
     while work.is_alive():  # keep saying "online" during a long job
-        send(base + "/aruaru.Work/Take", token, beat)
+        if allowed():
+            send(base + "/aruaru.Work/Take", token, beat)
         work.join(30)
     ok, result = done[0] if done else (False, "the job stopped with an error")
+    if not allowed():
+        return False  # the connection changed and the owner said no
     send(base + "/aruaru.Work/Report", token,
          {"name": name, "job_id": job["id"], "ok": ok, "result": result})
     return True
@@ -162,10 +169,12 @@ def main() -> None:
     if len(token) < 32:
         parser.error("set ARUARU_WORKER_TOKEN (32 characters or more)")
     base = check_url(args.server)
+    # phones and tablets ask before using the connection / スマホ・タブレットは通信を使う前に許可を取る
+    allowed = (lambda: True) if args.device == "pc" else Consent(base).allowed
     print("waiting for jobs (Ctrl+C to stop)")
     while True:
         try:
-            if once(base, token, args.name, args.device, llm=args.llm, miner=miner):
+            if once(base, token, args.name, args.device, llm=args.llm, miner=miner, allowed=allowed):
                 continue
         except (urllib.error.URLError, OSError, ValueError) as exc:
             print(f"server not reachable: {exc}")
