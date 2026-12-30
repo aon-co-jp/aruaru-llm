@@ -3,7 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>aruaru-llm 試作</title>
-<style>body{font-family:sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}input,textarea{width:100%;box-sizing:border-box;padding:.5rem;margin:.3rem 0}button{padding:.5rem 1rem}pre{white-space:pre-wrap}</style>
+<style>body{font-family:sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}input,textarea{width:100%;box-sizing:border-box;padding:.5rem;margin:.3rem 0}button{padding:.5rem 1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+:root{--a:#7c3aed;--bg:#111827;--fg:#a7f3d0}
+button{border:0;border-radius:6px;color:#fff;background:var(--a);margin:2px}
+h1,h2,h3{color:var(--a)}label input,input[type=color]{width:auto}select{padding:.4rem;max-width:100%}
+.user{border-left:4px solid #2563eb;padding:0 .5rem}.ai{border-left:4px solid #db2777;padding:0 .5rem}
+.code{background:var(--bg);color:var(--fg);padding:.5rem;border-radius:6px;max-height:16rem;overflow:auto}
+.k{color:#f472b6}.s{color:#fbbf24}.c{color:#9ca3af}.n{color:#60a5fa}
+#view{font-family:monospace;background:var(--bg);color:var(--fg)}</style>
 <h1>aruaru-llm</h1>
 <p id="pc">確認中… / Checking…</p>
 <p><a href="/download/install-vscode.bat">VS Code 拡張のインストーラー(Windows) / VS Code extension installer</a> ・ <a href="/download/aruaru-llm.vsix">.vsix</a></p>
@@ -21,11 +28,19 @@
 </section>
 <section id="use">
 <textarea id="ftask" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
+<h3>プロジェクト / Project</h3>
+<input id="pname" placeholder="プロジェクト名・タイトル / project name"><button id="psave">保存 / Save</button>
+<select id="plist"></select><button id="popen">開く / Open</button><button id="pdel">削除 / Delete</button>
+<p>言語・フレームワーク / Language: <select id="from"></select> → <select id="to"></select></p>
+<p>色 / Colors: <input type="color" id="c_a" value="#7c3aed"> <input type="color" id="c_bg" value="#111827"> <input type="color" id="c_fg" value="#a7f3d0"></p>
 <p>添付(複数ファイル・フォルダー) / Attach files or a folder: <input id="ffiles" type="file" multiple> <input id="fdir" type="file" webkitdirectory></p>
+<div id="flist"></div><button id="all">全部選ぶ / All</button><button id="none">全部外す / None</button>
+<textarea id="view" rows="8" readonly hidden></textarea><button id="range" hidden>選択した範囲を添付 / Attach selected range</button>
+<pre id="hl" class="code" hidden></pre>
 <textarea id="frefs" rows="2" placeholder="参考の URL や資料の文章 / reference URLs or text"></textarea>
-<label><input id="fteach" type="checkbox" style="width:auto"> 教室モード / teaching mode</label><br>
+<label><input id="fteach" type="checkbox" style="width:auto"> プログラムレッスン希望 / programming lesson</label><br>
 <button id="fbuild">作る・直す / Build</button> <button id="fchat">相談する / Ask</button> <a id="fzip" download="project.zip" hidden>ZIP</a>
-<pre id="freply"></pre>
+<div id="freply"></div><p id="state"></p>
 <iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
 </section>
 <script>
@@ -82,14 +97,108 @@ const PC = { true: "🟢 パソコン起動中 / PC is online", false: "⚪ パ�
 const status = () => call("/aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; $("full").hidden = !v.full; needLogin = v.login; refresh(); }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
 status();
 setInterval(status, 15000);
+const LANGS = ["指定なし / any", "HTML+CSS+JavaScript", "TypeScript+React", "Next.js", "Vue", "Python+FastAPI", "Django", "Flask", "PHP+Laravel", "Rust+Poem", "Rust+Tauri", "RMojo+RFastAPI", "Mojo", "Go", "Java+Spring", "Kotlin (Android)", "Swift (iOS)", "Flutter", "C# .NET", "C / C++", "C driver (Linux kernel)", "C++ driver (Windows)", "Rust embedded", "Arduino", "COBOL", "Perl", "Ruby on Rails", "SQL"];
+for (const id of ["from", "to"]) $(id).replaceChildren(...LANGS.map(n => new Option(n, n)));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const colors = load("colors", {});
+for (const k of ["a", "bg", "fg"]) {
+  const apply = () => document.documentElement.style.setProperty("--" + k, $("c_" + k).value);
+  if (colors[k]) $("c_" + k).value = colors[k];
+  apply();
+  $("c_" + k).oninput = () => { apply(); colors[k] = $("c_" + k).value; keep("colors", colors); };
+}
+function paint(el, text) {
+  el.textContent = "";
+  const re = /(\/\/.*|\/\*[\s\S]*?\*\/|^\s*#.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`)|\b(if|else|for|while|return|function|fn|def|class|struct|let|const|var|pub|use|import|from|match|async|await|int|void|public|static|new|SELECT|FROM|WHERE)\b|\b(\d+)\b/gm;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    const span = document.createElement("span");
+    span.className = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n";
+    span.textContent = m[0];
+    el.append(text.slice(at, m.index), span);
+    at = m.index + m[0].length;
+  }
+  el.append(text.slice(at));
+}
+let attached = [], current = null;
+function listFiles() {
+  $("flist").textContent = "";
+  for (const f of attached) {
+    const row = document.createElement("div"), box = document.createElement("input"), name = document.createElement("a");
+    box.type = "checkbox"; box.style.width = "auto"; box.checked = f.on; box.onchange = () => { f.on = box.checked; };
+    name.href = "#"; name.textContent = " " + f.name;
+    name.onclick = e => { e.preventDefault(); current = f; $("view").value = f.text; paint($("hl"), f.text); $("view").hidden = $("range").hidden = $("hl").hidden = false; };
+    row.append(box, name);
+    $("flist").append(row);
+  }
+}
+function add(name, text) { attached = attached.filter(f => f.name !== name).concat({ name, text, on: true }); listFiles(); }
+for (const id of ["ffiles", "fdir"]) $(id).onchange = async e => {
+  const skipped = [];
+  for (const f of e.target.files) {
+    const name = f.webkitRelativePath || f.name;
+    if (f.size > 15000 || /(^|\/)\.|\.(pem|key|pfx)$|node_modules/i.test(name)) skipped.push(name); else add(name, await f.text());
+  }
+  if (skipped.length) $("state").textContent = "読み込まなかったファイル(大きい・鍵・隠し) / skipped: " + skipped.slice(0, 10).join(", ");
+};
+$("all").onclick = () => { attached.forEach(f => { f.on = true; }); listFiles(); };
+$("none").onclick = () => { attached.forEach(f => { f.on = false; }); listFiles(); };
+$("range").onclick = () => {
+  const v = $("view"), a = v.selectionStart, b = v.selectionEnd;
+  if (!current || a === b) { $("state").textContent = "範囲を選んでください / select a range first"; return; }
+  const line = i => v.value.slice(0, i).split("\n").length;
+  current.on = false;
+  add(current.name + ":" + line(a) + "-" + line(b), v.value.slice(a, b));
+};
+let log = [];
+function bubble(who, text) {
+  const d = document.createElement("div");
+  d.className = who;
+  text.split("```").forEach((part, i) => {
+    const p = document.createElement("pre");
+    if (i % 2) { p.className = "code"; paint(p, part); } else p.textContent = part;
+    d.append(p);
+  });
+  $("freply").append(d);
+}
+const projects = () => load("projects", {});
+const listProjects = () => $("plist").replaceChildren(...Object.keys(projects()).map(n => new Option(n, n)));
+listProjects();
+$("psave").onclick = () => {
+  const name = $("pname").value.trim();
+  if (!name) return;
+  const ok = keep("projects", { ...projects(), [name]: { log, files, attached } });
+  $("state").textContent = ok ? "このブラウザに保存しました / saved in this browser" : "保存できません / could not save";
+  listProjects();
+};
+$("popen").onclick = () => {
+  const p = projects()[$("plist").value];
+  if (!p) return;
+  $("pname").value = $("plist").value;
+  ({ log, files, attached } = p);
+  $("freply").textContent = "";
+  log.forEach(([w, t]) => bubble(w, t));
+  listFiles(); preview();
+};
+$("pdel").onclick = () => {
+  const all = projects();
+  if (!all[$("plist").value] || !confirm("削除しますか / Delete?")) return;
+  delete all[$("plist").value];
+  keep("projects", all); listProjects();
+};
 async function free(mode) {
-  const out = $("freply");
+  const out = $("state");
+  let task = $("ftask").value.trim();
+  if (!task) return;
+  const [from, to] = [$("from"), $("to")].map(e => e.selectedIndex ? e.value : "");
+  if (from || to) task = (from && to && from !== to ? "Convert from " + from + " to " + to : "Use " + (to || from)) + "\n" + task;
   $("fbuild").disabled = $("fchat").disabled = true;
   try {
     out.textContent = "作成中… / Working…";
-    const picked = [...$("ffiles").files, ...$("fdir").files].filter(f => f.size <= 15000 && !/(^|\/)\.|\.(pem|key|pfx)$|node_modules/i.test(f.webkitRelativePath || f.name)).slice(0, 20);
-    const attachments = await Promise.all(picked.map(async f => ({ name: f.webkitRelativePath || f.name, text: await f.text() })));
-    const job = await call("/aruaru.Public/Ask", { mode, task: $("ftask").value, files, attachments, refs: $("frefs").value, teach: $("fteach").checked });
+    const attachments = attached.filter(f => f.on).map(({ name, text }) => ({ name, text }));
+    if (attachments.length > 20) throw new Error("添付は20個まで / up to 20 attachments");
+    const job = await call("/aruaru.Public/Ask", { mode, task, files, attachments, refs: $("frefs").value, teach: $("fteach").checked });
     let v;
     for (let i = 0; i < 300; i++) {
       await new Promise(done => setTimeout(done, 3000));
@@ -97,13 +206,18 @@ async function free(mode) {
       if (v.state === "done" || v.state === "failed") break;
     }
     if (v.state !== "done") throw new Error("作成できませんでした / failed");
+    let reply = v.reply;
     if (v.files) {
       files = v.files;
-      out.textContent = v.changed.join(", ") + "\n" + v.note;
+      reply = v.changed.join(", ") + "\n" + v.note;
+      for (const n of v.changed) add(n, v.files[n]);
       $("fzip").href = "data:application/zip;base64," + v.zip;
       $("fzip").hidden = false;
       preview();
-    } else out.textContent = v.reply;
+    }
+    log.push(["user", task], ["ai", reply]);
+    bubble("user", task); bubble("ai", reply);
+    out.textContent = "";
   } catch (e) { out.textContent = e.message; }
   $("fbuild").disabled = $("fchat").disabled = false;
 }
