@@ -59,3 +59,7 @@ uvicorn app:app --host 127.0.0.1
 ## サイト・アプリ作成 / Project builder (2026-12-30)
 **日本語**: `POST /aruaru.Project/Build`(ログイン必須)で、依頼と今のファイルから HTML・CSS・JavaScript(スマホ用は PWA)一式を作り、隔離した枠で確認し、ZIP で保存できます。サーバーは生成物を実行も保存もしません。テストは偽のモデルで実施。使うにはローカルのモデルサーバーが必要で、2026-12-30 時点の VPS にはありません(メモリ 1.7GB)。
 **English**: `POST /aruaru.Project/Build` (login required) builds a set of HTML, CSS and JavaScript files (PWA for phones) from a request and the current files, previews them in an isolated frame and offers a ZIP. The server neither runs nor stores the output. Tested with a fake model. It needs a local model server, which the VPS (1.7 GB RAM) did not have on 2026-12-30.
+
+## 無料利用 / Free public use (2026-12-30)
+**日本語**: `POST /aruaru.Public/Ask` はログイン不要の作成・相談です。運営者の PC のワーカー(合言葉 `ARUARU_WORKER_TOKEN` とローカルのモデルが必要)がオンラインのときだけ動き、回数制限があります。文章を作るだけで、実行やファイル操作はしません。
+**English**: `POST /aruaru.Public/Ask` builds or answers without login. It works only while the operator's PC worker (needs `ARUARU_WORKER_TOKEN` and a local model) is online, and is rate limited. It only generates text; nothing is executed.

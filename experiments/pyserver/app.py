@@ -12,6 +12,7 @@ import auth
 import dispatch
 import model
 import project
+import public
 import monitor
 import rust_bridge
 
@@ -168,6 +169,40 @@ def checked(action):
         raise HTTPException(status_code=400, detail=str(error))
 
 
+class PublicRequest(BaseModel):
+    mode: str
+    task: str
+    files: dict[str, str] = {}
+
+
+class PublicJob(BaseModel):
+    job_id: int
+    key: str
+
+
+@app.post("/aruaru.Public/Ask")
+def public_ask(body: PublicRequest, request: Request):
+    # 前段のプロキシが足した末尾の値を使う / the last entry is the one added by our own proxy
+    caller = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or request.client.host
+    try:
+        job_id, key = public.ask(work, caller, body.mode, body.task, body.files)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="依頼が空か長すぎます / empty or too long")
+    except LookupError:
+        raise HTTPException(status_code=503, detail="ただいまパソコンがオフラインです / the PC is offline")
+    except PermissionError:
+        raise HTTPException(status_code=429, detail="混み合っています。少し待ってください / busy, try later")
+    return {"job_id": job_id, "key": key}
+
+
+@app.post("/aruaru.Public/Result")
+def public_result(body: PublicJob):
+    try:
+        return public.result(work, body.job_id, body.key)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="not found")
+
+
 @app.post("/aruaru.Work/SetDevices")
 def set_devices(body: Order, authorization: str = Header(default="")):
     require_login(authorization)
@@ -196,7 +231,7 @@ def take(body: Heartbeat, x_worker_token: str = Header(default="")):
 @app.post("/aruaru.Work/Report")
 def report(body: Report, x_worker_token: str = Header(default="")):
     require_worker(x_worker_token)
-    return {"accepted": work.report(body.name, body.job_id, body.ok, body.result[:20000])}
+    return {"accepted": work.report(body.name, body.job_id, body.ok, body.result[:100_000])}
 
 
 @app.post("/aruaru_llm.Llm/{method}")

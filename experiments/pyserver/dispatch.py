@@ -56,6 +56,11 @@ class Dispatcher:
                 if w["device"] in self.order and name not in busy and self._alive(w) and KINDS[kind] <= w["abilities"]]
         return min(able)[0] if able else None
 
+    def can(self, kind):
+        """An online device in use is able to do this kind of job (even if busy now)."""
+        return any(w["device"] in self.order and self._alive(w) and KINDS[kind] <= w["abilities"]
+                   for w in self.workers.values())
+
     def status(self):
         """Which devices are powered on and online (heard from recently), and which one to use first."""
         online = {d: any(w["device"] == d and self._alive(w) for w in self.workers.values()) for d in DEVICES}

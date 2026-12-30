@@ -4,7 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>aruaru-llm 試作</title>
 <style>body{font-family:sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}input,textarea{width:100%;box-sizing:border-box;padding:.5rem;margin:.3rem 0}button{padding:.5rem 1rem}pre{white-space:pre-wrap}</style>
-<h1>aruaru-llm 試作 / prototype</h1>
+<h1>aruaru-llm</h1>
+<p id="pc">確認中… / Checking…</p>
+<p><strong>基本は、ダウンロードしてインストールしてご利用ください。</strong><br>For regular use, please download and install.<br>
+<a href="https://github.com/aon-co-jp/aruaru-llm/releases/latest">ダウンロード(Windows / Linux) / Download (Windows / Linux)</a></p>
+<h2>無料で Web サイト・スマホアプリを作る / Free site and app builder</h2>
+<p>ログイン不要。依頼内容は運営者のパソコンで処理します。個人情報や秘密は入力しないでください。 / No login. Requests are processed on the operator's PC; do not enter personal data or secrets.</p>
+<textarea id="ftask" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
+<button id="fbuild">作る・直す / Build</button> <button id="fchat">相談する / Ask</button> <a id="fzip" download="project.zip" hidden>ZIP</a>
+<pre id="freply"></pre>
+<iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
+<hr><h2>登録者用 / Members</h2>
 <section id="login">
 <input id="email" type="email" placeholder="email"><button id="send">コードを送る / Send code</button>
 <input id="code" inputmode="numeric" placeholder="6桁 / 6 digits"><button id="verify">ログイン / Log in</button>
@@ -16,7 +26,6 @@
 <textarea id="want" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
 <button id="build">作る・直す / Build or change</button> <a id="zip" download="project.zip" hidden>ZIP</a>
 <pre id="note"></pre>
-<iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
 <pre id="log"></pre>
 <textarea id="msg" rows="3" placeholder="メッセージ / Message"></textarea>
 <input id="files" type="file" multiple><button id="talk">送る / Send</button>
@@ -68,6 +77,35 @@ $("build").onclick = async () => {
     preview();
   } catch (e) { $("note").textContent = e.message; }
 };
+const PC = { true: "🟢 パソコン起動中 / PC is online", false: "⚪ パソコン停止中(作成は使えません) / PC is offline" };
+const status = () => call("/aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
+status();
+setInterval(status, 15000);
+async function free(mode) {
+  const out = $("freply");
+  $("fbuild").disabled = $("fchat").disabled = true;
+  try {
+    out.textContent = "作成中… / Working…";
+    const job = await call("/aruaru.Public/Ask", { mode, task: $("ftask").value, files });
+    let v;
+    for (let i = 0; i < 300; i++) {
+      await new Promise(done => setTimeout(done, 3000));
+      v = await call("/aruaru.Public/Result", job);
+      if (v.state === "done" || v.state === "failed") break;
+    }
+    if (v.state !== "done") throw new Error("作成できませんでした / failed");
+    if (v.files) {
+      files = v.files;
+      out.textContent = v.changed.join(", ") + "\n" + v.note;
+      $("fzip").href = "data:application/zip;base64," + v.zip;
+      $("fzip").hidden = false;
+      preview();
+    } else out.textContent = v.reply;
+  } catch (e) { out.textContent = e.message; }
+  $("fbuild").disabled = $("fchat").disabled = false;
+}
+$("fbuild").onclick = () => free("build");
+$("fchat").onclick = () => free("chat");
 const history = [];
 $("talk").onclick = async () => {
   try {

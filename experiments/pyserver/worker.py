@@ -105,7 +105,7 @@ def handle(job: dict, llm=False, miner=None):
     kind = job.get("kind")
     if kind == "llm" and llm:
         try:
-            return True, ask_model(str(payload.get("prompt", ""))[:20_000])[:20_000]
+            return True, ask_model(str(payload.get("prompt", ""))[:20_000])[:100_000]
         except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
             return False, f"local model server is not available: {type(exc).__name__}"
     if kind == "mining" and miner:
