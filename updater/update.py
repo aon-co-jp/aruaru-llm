@@ -4,6 +4,7 @@
   update.py check                 show the newest versions; downloads nothing
   update.py app   --apply         download the newest release, verify SHA-256, test, then switch
   update.py libs  --apply         install the enabled libraries at their newest version in a new virtualenv, test, switch
+  update.py hardware              print the CPU features, GPU and NPU found (libraries with "needs" follow this)
   update.py rollback app|libs     go back to the previous one
   update.py path app|libs         print the folder in use (libs: its bin/python is the interpreter to call)
 Without --apply nothing is changed. A failed download, check or test keeps the current version.
@@ -15,6 +16,7 @@ import json
 import os
 import pathlib
 import platform
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -152,9 +154,27 @@ def update_app(release, apply, fetch=download, test=healthy):
     return f"switched to {tag}"
 
 
-def enabled_libraries():
+def hardware(root=pathlib.Path("/"), which=shutil.which):
+    """What this computer has. Linux reads /proc and /dev; elsewhere only the GPU tool check works."""
+    cpu = root / "proc" / "cpuinfo"
+    text = cpu.read_text(errors="replace") if cpu.exists() else ""
+    flags = set()
+    for line in text.splitlines():
+        if line.lower().startswith(("flags", "features")):
+            flags.update(line.split(":", 1)[-1].split())
+    accel = root / "dev" / "accel"
+    return {
+        "cpu": sorted(flags & {"avx2", "avx512f", "avx512_vnni", "amx_tile", "fma", "asimd", "sve", "asimddp", "i8mm"}),
+        "gpu": [name for name, tool in (("nvidia", "nvidia-smi"), ("amd", "rocm-smi")) if which(tool)],
+        "npu": sorted(p.name for p in accel.iterdir()) if accel.is_dir() else [],
+    }
+
+
+def enabled_libraries(found=None):
     data = json.loads((HERE / "libraries.json").read_text(encoding="utf-8"))
-    return [x for x in data["libraries"] if x["enabled"] and x["use"] == "call"]
+    found = found or hardware()
+    have = set(found["gpu"]) | set(found["cpu"]) | ({"npu"} if found["npu"] else set())
+    return [x for x in data["libraries"] if x["enabled"] and x["use"] == "call" and x.get("needs", "") in have | {""}]
 
 
 def latest_pypi(name):
@@ -189,6 +209,8 @@ def main(argv):
     if command == "rollback" and argv[1:2] and argv[1] in ("app", "libs"):
         rollback(argv[1])
         print("rolled back", argv[1])
+    elif command == "hardware":
+        print(json.dumps(hardware()))
     elif command == "path" and argv[1:2] and argv[1] in ("app", "libs"):
         print(current(argv[1]) or "")
     elif command in ("check", "app", "libs"):

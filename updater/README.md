@@ -4,3 +4,6 @@
 未対応: 切り替えた版でのサーバー再起動、サーバーからのライブラリ呼び出し、candle などを組み込む再ビルド。
 
 **English**: `check` downloads nothing. `app --apply` downloads the release, verifies SHA-256 and switches only if it starts. `libs --apply` installs enabled libraries into a separate virtualenv and switches only if they import. `rollback` goes back. The daily 06:00 units are provided, not installed. Not yet: restarting the server on the new version, calling the libraries from the server, rebuilding with crates such as candle.
+
+`update.py hardware` は CPU の命令・GPU・NPU を表示します。`libraries.json` の `needs` に合う機器がある時だけ入れます。
+`update.py hardware` prints CPU features, GPU and NPU; a library with `needs` is installed only when present.

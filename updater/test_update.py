@@ -51,6 +51,15 @@ class UpdateTest(unittest.TestCase):
         self.assertIn("kept", update.update_libs(pins, True, failed))
         self.assertIsNone(update.current("libs"))
 
+    def test_hardware_is_read_from_proc_and_dev(self):
+        root = pathlib.Path(self.dir.name, "root")
+        (root / "proc").mkdir(parents=True)
+        (root / "dev" / "accel").mkdir(parents=True)
+        (root / "proc" / "cpuinfo").write_text("flags\t: fpu avx2 fma\n")
+        (root / "dev" / "accel" / "accel0").write_text("")
+        found = update.hardware(root, lambda tool: "/x" if tool == "nvidia-smi" else None)
+        self.assertEqual(found, {"cpu": ["avx2", "fma"], "gpu": ["nvidia"], "npu": ["accel0"]})
+
 
 if __name__ == "__main__":
     unittest.main()
