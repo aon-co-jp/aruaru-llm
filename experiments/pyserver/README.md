@@ -55,3 +55,7 @@ uvicorn app:app --host 127.0.0.1
 ## チャットと高速化 / Chat and acceleration (2026-12-30)
 **日本語**: `POST /aruaru.Chat/Send`(ログイン必須)で、履歴つきの会話と文字ファイルの添付ができます(返事はローカルのモデルだけ)。`ARUARU_RFASTAPI=1` を設定し RFastAPI を入れると経路照合を高速化します(テスト31件は有効・無効とも成功。速度差は未測定)。RMojo への変換は未完成: `fastapi2mojo.py` は `import hmac` で止まり、`dispatch.py`・`consent.py`・`convert_debug.py` は `rmojo run` で動きません。
 **English**: `POST /aruaru.Chat/Send` (login required) offers chat with history and text attachments, answered by the local model only. With `ARUARU_RFASTAPI=1` and RFastAPI installed, route matching is accelerated (31 tests pass with and without it; speed not measured). RMojo conversion is not done: `fastapi2mojo.py` stops at `import hmac`, and `dispatch.py`, `consent.py`, `convert_debug.py` do not run under `rmojo run`.
+
+## サイト・アプリ作成 / Project builder (2026-12-30)
+**日本語**: `POST /aruaru.Project/Build`(ログイン必須)で、依頼と今のファイルから HTML・CSS・JavaScript(スマホ用は PWA)一式を作り、隔離した枠で確認し、ZIP で保存できます。サーバーは生成物を実行も保存もしません。テストは偽のモデルで実施。使うにはローカルのモデルサーバーが必要で、2026-12-30 時点の VPS にはありません(メモリ 1.7GB)。
+**English**: `POST /aruaru.Project/Build` (login required) builds a set of HTML, CSS and JavaScript files (PWA for phones) from a request and the current files, previews them in an isolated frame and offers a ZIP. The server neither runs nor stores the output. Tested with a fake model. It needs a local model server, which the VPS (1.7 GB RAM) did not have on 2026-12-30.

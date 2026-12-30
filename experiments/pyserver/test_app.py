@@ -58,3 +58,19 @@ def test_chat_keeps_history_and_attaches_text(monkeypatch):
     assert r.json() == {"reply": "ok"} and "DATA" in seen[0][-1]["content"] and len(seen[0]) == 3
     bad = {"messages": [{"role": "system", "content": "x"}]}
     assert client.post("/aruaru.Chat/Send", json=bad, headers={"authorization": "Bearer t"}).status_code == 400
+
+
+def test_build_merges_files_and_rejects_unsafe_names(monkeypatch):
+    monkeypatch.setattr(auth, "valid_session", lambda token: token == "t")
+    reply = "done\n=== FILE: index.html ===\n<p>hi</p>\n=== END ===\n"
+    monkeypatch.setattr(model, "chat", lambda messages: reply)
+    head = {"authorization": "Bearer t"}
+    body = {"task": "page", "files": {"a.css": "p{}"}}
+    assert client.post("/aruaru.Project/Build", json=body).status_code == 401
+    r = client.post("/aruaru.Project/Build", json=body, headers=head).json()
+    assert r["files"] == {"a.css": "p{}", "index.html": "<p>hi</p>\n"} and r["changed"] == ["index.html"]
+    assert r["note"] == "done" and r["zip"]
+    bad = {"task": "x", "files": {"../x": "1"}}
+    assert client.post("/aruaru.Project/Build", json=bad, headers=head).status_code == 400
+    monkeypatch.setattr(model, "chat", lambda messages: "=== FILE: /etc/x ===\n1\n=== END ===")
+    assert client.post("/aruaru.Project/Build", json=body, headers=head).status_code == 503

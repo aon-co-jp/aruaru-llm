@@ -11,6 +11,7 @@ from pydantic import BaseModel
 import auth
 import dispatch
 import model
+import project
 import monitor
 import rust_bridge
 
@@ -105,6 +106,28 @@ def chat(body: Conversation, authorization: str = Header(default="")):
         return {"reply": model.chat(turns)}
     except (ValueError, KeyError, httpx.HTTPError):
         raise HTTPException(status_code=503, detail="local model server is not available")
+
+
+class BuildRequest(BaseModel):
+    task: str
+    files: dict[str, str] = {}
+
+
+@app.post("/aruaru.Project/Build")
+def build_project(body: BuildRequest, authorization: str = Header(default="")):
+    """Web サイトやスマホ用 Web アプリのファイル一式を作る(実行しない)。"""
+    require_login(authorization)
+    try:
+        if not body.task.strip() or len(body.task) > 20_000:
+            raise ValueError("invalid task")
+        project.check(body.files)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid request")
+    try:
+        result = project.build(model.chat(project.messages(body.task, body.files)), body.files)
+    except (ValueError, KeyError, httpx.HTTPError):
+        raise HTTPException(status_code=503, detail="local model server is not available or its answer was unusable")
+    return result
 
 
 work = dispatch.Dispatcher()

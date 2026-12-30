@@ -12,7 +12,12 @@
 <pre id="usage"></pre>
 <textarea id="task" rows="5" placeholder="作りたいもの / Task"></textarea><button id="write">コードを書く / Write code</button>
 <pre id="out"></pre>
-<hr><pre id="log"></pre>
+<hr><h2>サイト・アプリを作る / Build a site or app</h2>
+<textarea id="want" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
+<button id="build">作る・直す / Build or change</button> <a id="zip" download="project.zip" hidden>ZIP</a>
+<pre id="note"></pre>
+<iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
+<pre id="log"></pre>
 <textarea id="msg" rows="3" placeholder="メッセージ / Message"></textarea>
 <input id="files" type="file" multiple><button id="talk">送る / Send</button>
 <script>
@@ -35,6 +40,34 @@ $("verify").onclick = () => call("/aruaru.Auth/VerifyCode", { email: $("email").
   }, show), 3000);
 }, show);
 $("write").onclick = () => call("/aruaru.Code/Write", { task: $("task").value }).then(v => { $("out").textContent = v.code; }, show);
+let files = {};
+// 画面の確認は隔離した枠の中だけ(ログインの情報は読めない)。 / Preview runs in an isolated frame.
+function preview() {
+  if (!files["index.html"]) return;
+  const doc = new DOMParser().parseFromString(files["index.html"], "text/html");
+  const local = a => files[(a || "").replace(/^\.?\//, "")];
+  for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) {
+    const css = local(l.getAttribute("href"));
+    if (css !== undefined) { const s = doc.createElement("style"); s.textContent = css; l.replaceWith(s); }
+  }
+  for (const s of doc.querySelectorAll("script[src]")) {
+    const js = local(s.getAttribute("src"));
+    if (js !== undefined) { s.removeAttribute("src"); s.removeAttribute("defer"); s.textContent = js; doc.body.append(s); }
+  }
+  $("preview").srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;
+  $("preview").hidden = false;
+}
+$("build").onclick = async () => {
+  try {
+    $("note").textContent = "作成中… / Working…";
+    const v = await call("/aruaru.Project/Build", { task: $("want").value, files });
+    files = v.files;
+    $("note").textContent = v.changed.join(", ") + "\n" + v.note;
+    $("zip").href = "data:application/zip;base64," + v.zip;
+    $("zip").hidden = false;
+    preview();
+  } catch (e) { $("note").textContent = e.message; }
+};
 const history = [];
 $("talk").onclick = async () => {
   try {
