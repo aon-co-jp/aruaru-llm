@@ -48,8 +48,9 @@ class Dispatcher:
         return self.now() - worker["seen"] <= ALIVE
 
     def _best(self, kind):
+        busy = {j["worker"] for j in self.jobs.values() if j["state"] == "running"}  # spread jobs at the same time
         able = [(self.order.index(w["device"]), name) for name, w in self.workers.items()
-                if w["device"] in self.order and self._alive(w) and KINDS[kind] <= w["abilities"]]
+                if w["device"] in self.order and name not in busy and self._alive(w) and KINDS[kind] <= w["abilities"]]
         return min(able)[0] if able else None
 
     def status(self):
@@ -63,6 +64,9 @@ class Dispatcher:
         if worker is None or worker["device"] not in self.order:
             return None
         rank = self.order.index(worker["device"])
+        if any(j["state"] == "running" and j["worker"] == name and self.now() - j["taken"] <= LEASE
+               for j in self.jobs.values()):
+            return None  # one job at a time per worker
         for job in self.jobs.values():
             if job["state"] == "running":
                 holder = self.workers.get(job["worker"])

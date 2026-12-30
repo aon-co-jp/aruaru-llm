@@ -70,3 +70,14 @@ def test_status_prefers_pc_and_falls_back_when_it_goes_offline():
     d.heartbeat("ph", "phone", [])
     assert d.status()["use"] == "phone"
     assert not d.status()["online"]["pc"]
+
+
+def test_jobs_spread_over_devices_at_the_same_time():
+    d, _ = make()
+    d.heartbeat("phone1", "phone", [])
+    first, second = d.submit("light", {}), d.submit("light", {})
+    assert d.take("phone1") is None  # the PC is free, so it goes first
+    assert d.take("pc1")["id"] == first
+    assert d.take("phone1")["id"] == second  # the PC is busy, so the phone helps
+    assert d.take("pc1") is None
+    assert d.report("pc1", first, True, "ok")

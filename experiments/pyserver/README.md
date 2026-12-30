@@ -41,3 +41,6 @@ uvicorn app:app --host 127.0.0.1
 ## 端末の稼働確認 / Device status
 **日本語**: `python worker.py https://server --name mypc --device pc` を PC・スマホで動かすと、30秒ごとに稼働を知らせます。`/aruaru.Work/Status` と画面に ○× を表示し、PC → スマホ → タブレット → クラウドの順で使います。90秒連絡がなければオフライン扱いです。自動起動の設定は未実装。
 **English**: Run `python worker.py https://server --name mypc --device pc` on the PC or phone; it checks in every 30 seconds. `/aruaru.Work/Status` and the page show who is online, used in the order PC, phone, tablet, cloud. A device silent for 90 seconds counts as offline. Automatic start-up is not set up yet.
+
+**同時分散(2026-12-30)**: 1台は一度に1件。PC が作業中なら、次の仕事はスマホ→タブレット→クラウドが同時に受け持つ。
+**Simultaneous (2026-12-30)**: one job per worker at a time; while the PC is busy, the phone, then tablet, then cloud take the next job.
