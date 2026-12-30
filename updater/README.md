@@ -7,3 +7,6 @@
 
 `update.py hardware` は CPU の命令・GPU・NPU を表示します。`libraries.json` の `needs` に合う機器がある時だけ入れます。
 `update.py hardware` prints CPU features, GPU and NPU; a library with `needs` is installed only when present.
+
+**CPU・GPU・NPU**: `update.py hardware` で検出します。`onnxruntime` を有効にすると、機器に合う版(NVIDIA は gpu、Windows の他の GPU は directml、Intel は openvino)を選びます。性能の測定はまだしていません。
+**CPU/GPU/NPU**: `update.py hardware` detects them; with `onnxruntime` enabled the matching build is chosen. Performance has not been measured.

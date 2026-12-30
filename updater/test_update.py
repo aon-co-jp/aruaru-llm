@@ -61,5 +61,17 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(found, {"cpu": ["avx2", "fma"], "gpu": ["nvidia"], "npu": ["accel0"]})
 
 
+import hardware
+
+
+class HardwareTest(unittest.TestCase):
+    def test_flags_and_package_choice(self):
+        self.assertEqual(hardware.cpu_features("flags\t\t: fpu avx2 fma xyz"), ["avx2", "fma"])
+        hw = {"os": "Linux", "gpu": [{"vendor": "nvidia"}], "npu": []}
+        self.assertEqual(hardware.onnxruntime_package(hw), "onnxruntime-gpu")
+        self.assertEqual(hardware.onnxruntime_package({"os": "Linux", "gpu": [], "npu": ["intel_vpu"]}), "onnxruntime-openvino")
+        self.assertEqual(hardware.onnxruntime_package({"os": "Linux", "gpu": [], "npu": []}), "onnxruntime")
+
+
 if __name__ == "__main__":
     unittest.main()

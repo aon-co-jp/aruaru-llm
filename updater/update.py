@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """aruaru-llm and AI library updater (standard library only).
 
+  update.py hardware              show the CPU, GPU and NPU that were detected
   update.py check                 show the newest versions; downloads nothing
   update.py app   --apply         download the newest release, verify SHA-256, test, then switch
   update.py libs  --apply         install the enabled libraries at their newest version in a new virtualenv, test, switch
@@ -22,6 +23,8 @@ import sys
 import tarfile
 import urllib.request
 import zipfile
+
+import hardware
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = "aon-co-jp/aruaru-llm"
@@ -211,6 +214,8 @@ def main(argv):
         print("rolled back", argv[1])
     elif command == "hardware":
         print(json.dumps(hardware()))
+    elif command == "hardware":
+        print(json.dumps(hardware.detect(), indent=1))
     elif command == "path" and argv[1:2] and argv[1] in ("app", "libs"):
         print(current(argv[1]) or "")
     elif command in ("check", "app", "libs"):
