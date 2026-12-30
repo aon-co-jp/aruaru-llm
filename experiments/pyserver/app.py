@@ -5,6 +5,8 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
@@ -19,6 +21,11 @@ import rust_bridge
 import vsix
 
 app = FastAPI(title="aruaru-llm prototype", docs_url=None, redoc_url=None, openapi_url=None)
+# runo.tokyo の画面から呼び出せるようにする。Cookie は使わない。 / Allow the runo.tokyo page; no cookies are used.
+app.add_middleware(CORSMiddleware, allow_origins=["https://runo.tokyo", "https://www.runo.tokyo"],
+                   allow_methods=["GET", "POST"], allow_headers=["content-type", "authorization"])
+if os.path.isdir(os.environ.get("ARUARU_INTRO", "")):
+    app.mount("/intro", StaticFiles(directory=os.environ["ARUARU_INTRO"], html=True))
 
 
 class CodeRequest(BaseModel):

@@ -12,8 +12,9 @@ h1,h2,h3{color:var(--a)}label input,input[type=color]{width:3rem;height:2.2rem;p
 .k{color:#f472b6}.s{color:#fbbf24}.c{color:#9ca3af}.n{color:#60a5fa}
 #view{font-family:monospace;background:var(--bg);color:var(--fg)}</style>
 <h1>aruaru-llm</h1>
+<p><a href="intro/">翻訳・検索の紹介ページ / Translation and search</a></p>
 <p id="pc">確認中… / Checking…</p>
-<p><a href="/download/install-vscode.bat">VS Code 拡張のインストーラー(Windows) / VS Code extension installer</a> ・ <a href="/download/aruaru-llm.vsix">.vsix</a></p>
+<p><a href="download/install-vscode.bat">VS Code 拡張のインストーラー(Windows) / VS Code extension installer</a> ・ <a href="download/aruaru-llm.vsix">.vsix</a></p>
 <p><strong>基本は、ダウンロードしてインストールしてご利用ください。</strong><br>For regular use, please download and install.<br>
 <a href="https://github.com/aon-co-jp/aruaru-llm/releases/latest">ダウンロード(Windows / Linux) / Download (Windows / Linux)</a></p>
 <h2>無料で Web サイト・スマホアプリを作る / Free site and app builder</h2>
@@ -46,17 +47,20 @@ h1,h2,h3{color:var(--a)}label input,input[type=color]{width:3rem;height:2.2rem;p
 </section>
 <script>
 if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname)) location.replace("https:" + location.href.slice(5));
+// 本体は easy-web.tokyo/aruaru-llm の 1 つだけ。runo.tokyo はそこを呼び出す。 / One instance; runo.tokyo calls it.
+const BASE = ["runo.tokyo", "www.runo.tokyo"].includes(location.hostname) ? "https://easy-web.tokyo/aruaru-llm/" : "";
+if (!BASE && location.pathname !== "/" && !location.pathname.endsWith("/")) location.replace(location.pathname + "/");
 let token = "";
 const $ = id => document.getElementById(id);
 async function call(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(body) });
+  const r = await fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(body) });
   const v = await r.json();
   if (!r.ok) throw new Error(v.detail);
   return v;
 }
 const say = m => { $("auth").textContent = m; };
-$("send").onclick = () => call("/aruaru.Auth/RequestCode", { email: $("email").value }).then(() => say("メールをご確認ください / Check your e-mail"), e => say(e.message));
-$("verify").onclick = () => call("/aruaru.Auth/VerifyCode", { email: $("email").value, code: $("code").value }).then(v => {
+$("send").onclick = () => call("aruaru.Auth/RequestCode", { email: $("email").value }).then(() => say("メールをご確認ください / Check your e-mail"), e => say(e.message));
+$("verify").onclick = () => call("aruaru.Auth/VerifyCode", { email: $("email").value, code: $("code").value }).then(v => {
   token = v.token;
   say("");
   setTimeout(() => { token = ""; say("60分が過ぎました / 60 minutes are over"); refresh(); }, 3600000);
@@ -67,7 +71,7 @@ function refresh() {
   $("login").hidden = !needLogin || !!token;
   $("use").hidden = needLogin && !token;
 }
-fetch("/i18n.json").then(r => r.json()).then(list => {
+fetch(BASE + "i18n.json").then(r => r.json()).then(list => {
   $("notes").textContent = list[0].notes + " / " + list[1].notes;
   $("full").textContent = list[0].full + " / " + list[1].full;
   $("warn").textContent = list[0].warn + " / " + list[1].warn;
@@ -96,7 +100,7 @@ function preview() {
   $("preview").hidden = false;
 }
 const PC = { true: "🟢 パソコン起動中 / PC is online", false: "⚪ パソコン停止中(作成は使えません) / PC is offline" };
-const status = () => call("/aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; $("full").hidden = !v.full; needLogin = v.login; refresh(); }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
+const status = () => call("aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; $("full").hidden = !v.full; needLogin = v.login; refresh(); }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
 status();
 setInterval(status, 15000);
 const LANGS = ["指定なし / any", "HTML+CSS+JavaScript", "TypeScript+React", "Next.js", "Vue", "Python+FastAPI", "Django", "Flask", "PHP+Laravel", "Rust+Poem", "Rust+Tauri", "RMojo+RFastAPI", "Mojo", "Go", "Java+Spring", "Kotlin (Android)", "Swift (iOS)", "Flutter", "C# .NET", "C / C++", "C driver (Linux kernel)", "C++ driver (Windows)", "Rust embedded", "Arduino", "COBOL", "Perl", "Ruby on Rails", "SQL"];
@@ -200,11 +204,11 @@ async function free(mode) {
     out.textContent = "作成中… / Working…";
     const attachments = attached.filter(f => f.on).map(({ name, text }) => ({ name, text }));
     if (attachments.length > 20) throw new Error("添付は20個まで / up to 20 attachments");
-    const job = await call("/aruaru.Public/Ask", { mode, task, files, attachments, refs: $("frefs").value, teach: $("fteach").checked });
+    const job = await call("aruaru.Public/Ask", { mode, task, files, attachments, refs: $("frefs").value, teach: $("fteach").checked });
     let v;
     for (let i = 0; i < 300; i++) {
       await new Promise(done => setTimeout(done, 3000));
-      v = await call("/aruaru.Public/Result", job);
+      v = await call("aruaru.Public/Result", job);
       if (v.state === "done" || v.state === "failed") break;
     }
     if (v.state !== "done") throw new Error("作成できませんでした / failed");

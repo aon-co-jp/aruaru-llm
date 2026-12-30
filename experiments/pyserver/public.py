@@ -2,6 +2,7 @@
 Free use without login: text generation only (nothing is executed or written), answered by the model on the owner's PC."""
 import hmac
 import secrets
+import threading
 import time
 
 import project
@@ -9,6 +10,7 @@ import project
 PER_CALLER, PER_HOUR, WINDOW, MAX_WAITING, KEEP = 6, 60, 600, 5, 900
 calls = []  # (time, caller)
 keys = {}   # job id -> (key, files or None, created)
+lock = threading.Lock()  # limits are counted on several threads
 CHAT = "You are a helpful assistant for website and phone app development. Answer in the language of the request.\n\n"
 
 
@@ -31,7 +33,12 @@ def extra(attachments, refs, teach):
     return text
 
 
-def ask(work, caller, mode, task, files, now=time.time, extra=""):
+def ask(*args, **kwargs):
+    with lock:
+        return _ask(*args, **kwargs)
+
+
+def _ask(work, caller, mode, task, files, now=time.time, extra=""):
     """(job id, key). PermissionError = too many requests, LookupError = the PC is offline."""
     task = task.strip()
     if mode not in ("chat", "build") or not task or len(task) > 4000:
