@@ -12,6 +12,9 @@
 <pre id="usage"></pre>
 <textarea id="task" rows="5" placeholder="作りたいもの / Task"></textarea><button id="write">コードを書く / Write code</button>
 <pre id="out"></pre>
+<hr><pre id="log"></pre>
+<textarea id="msg" rows="3" placeholder="メッセージ / Message"></textarea>
+<input id="files" type="file" multiple><button id="talk">送る / Send</button>
 <script>
 let token = "";
 const $ = id => document.getElementById(id);
@@ -32,5 +35,16 @@ $("verify").onclick = () => call("/aruaru.Auth/VerifyCode", { email: $("email").
   }, show), 3000);
 }, show);
 $("write").onclick = () => call("/aruaru.Code/Write", { task: $("task").value }).then(v => { $("out").textContent = v.code; }, show);
+const history = [];
+$("talk").onclick = async () => {
+  try {
+    const attachments = await Promise.all([...$("files").files].map(async f => ({ name: f.name, text: await f.text() })));
+    const messages = [...history, { role: "user", content: $("msg").value }];
+    const v = await call("/aruaru.Chat/Send", { messages: messages.slice(-39), attachments });
+    history.push(messages[messages.length - 1], { role: "assistant", content: v.reply });
+    $("log").textContent = history.map(m => m.role + ": " + m.content).join("\n\n");
+    $("msg").value = "";
+  } catch (e) { show(e); }
+};
 </script>
 </html>

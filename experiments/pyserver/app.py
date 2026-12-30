@@ -75,6 +75,38 @@ def write(body: Task, authorization: str = Header(default="")):
         raise HTTPException(status_code=503, detail="local model server is not available")
 
 
+class Turn(BaseModel):
+    role: str
+    content: str
+
+
+class Attachment(BaseModel):
+    name: str
+    text: str
+
+
+class Conversation(BaseModel):
+    messages: list[Turn]
+    attachments: list[Attachment] = []
+
+
+@app.post("/aruaru.Chat/Send")
+def chat(body: Conversation, authorization: str = Header(default="")):
+    """ChatGPT のような会話。添付は文字のファイルだけで、データとして渡し、実行しない。"""
+    require_login(authorization)
+    turns = [{"role": t.role, "content": t.content} for t in body.messages]
+    size = sum(len(t["content"]) for t in turns) + sum(len(a.text) for a in body.attachments)
+    if not turns or len(turns) > 40 or len(body.attachments) > 5 or size > 100_000 \
+            or turns[-1]["role"] != "user" or any(t["role"] not in ("user", "assistant") for t in turns):
+        raise HTTPException(status_code=400, detail="invalid conversation")
+    for a in body.attachments:
+        turns[-1]["content"] += "\n\n[attached file: %s]\n%s" % (a.name[:200], a.text)
+    try:
+        return {"reply": model.chat(turns)}
+    except (ValueError, KeyError, httpx.HTTPError):
+        raise HTTPException(status_code=503, detail="local model server is not available")
+
+
 work = dispatch.Dispatcher()
 
 
@@ -193,3 +225,15 @@ async def previous_top(request: Request):
 @app.api_route("/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
 async def previous_site(path: str, request: Request):
     return await pass_to_home(request, "/" + path)
+
+
+# RFastAPI(Rust の経路照合)は明示して有効にしたときだけ。結果は FastAPI と同じで、無ければそのまま動く。
+# Opt in to RFastAPI route acceleration; without it, or if it is not installed, plain FastAPI is used.
+if os.environ.get("ARUARU_RFASTAPI") == "1":
+    os.environ.setdefault("RFASTAPI_NO_UPDATE", "1")  # this service is updated by update.sh only
+    try:
+        import rfastapi
+    except ImportError:
+        pass
+    else:
+        rfastapi.accelerate(app)

@@ -45,3 +45,16 @@ def test_worker_needs_a_token(monkeypatch):
     body = {"name": "pc1", "device": "pc", "abilities": ["python"]}
     assert client.post("/aruaru.Work/Take", json=body).status_code == 401
     assert client.post("/aruaru.Work/Take", json=body, headers={"x-worker-token": "t" * 32}).json() == {"job": None}
+
+
+def test_chat_keeps_history_and_attaches_text(monkeypatch):
+    seen = []
+    monkeypatch.setattr(auth, "valid_session", lambda token: token == "t")
+    monkeypatch.setattr(model, "chat", lambda messages: seen.append(messages) or "ok")
+    body = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yes"},
+                         {"role": "user", "content": "read"}], "attachments": [{"name": "a.txt", "text": "DATA"}]}
+    assert client.post("/aruaru.Chat/Send", json=body).status_code == 401
+    r = client.post("/aruaru.Chat/Send", json=body, headers={"authorization": "Bearer t"})
+    assert r.json() == {"reply": "ok"} and "DATA" in seen[0][-1]["content"] and len(seen[0]) == 3
+    bad = {"messages": [{"role": "system", "content": "x"}]}
+    assert client.post("/aruaru.Chat/Send", json=bad, headers={"authorization": "Bearer t"}).status_code == 400

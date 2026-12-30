@@ -51,3 +51,7 @@ uvicorn app:app --host 127.0.0.1
 ## スマホ・タブレットの通信と許可 / Connections and permission
 **日本語**: `worker.py` は接続を自動で判別します(PCとUSB直結・Wi-Fi・Bluetooth・モバイル通信)。モバイル通信と判別できない接続は、その接続に切り替わるたびに(起動のたびにも)許可を聞き、保存しません。Wi-Fi・Bluetooth・USBは最初の1回だけです(`~/.aruaru-consent.json`)。14言語を画面いっぱいに表示し、許可がなければ何も送りません。画面は Termux などの端末画面です。実機は未確認。
 **English**: `worker.py` detects the connection (USB to the PC, Wi-Fi, Bluetooth, mobile data). On mobile data or an unknown connection it asks each time the device goes onto it (and on each start) and does not save the answer; Wi-Fi, Bluetooth and USB are asked once (`~/.aruaru-consent.json`). The question fills the terminal screen in 14 languages, and nothing is sent without a yes. Not yet tried on a real device.
+
+## チャットと高速化 / Chat and acceleration (2026-12-30)
+**日本語**: `POST /aruaru.Chat/Send`(ログイン必須)で、履歴つきの会話と文字ファイルの添付ができます(返事はローカルのモデルだけ)。`ARUARU_RFASTAPI=1` を設定し RFastAPI を入れると経路照合を高速化します(テスト31件は有効・無効とも成功。速度差は未測定)。RMojo への変換は未完成: `fastapi2mojo.py` は `import hmac` で止まり、`dispatch.py`・`consent.py`・`convert_debug.py` は `rmojo run` で動きません。
+**English**: `POST /aruaru.Chat/Send` (login required) offers chat with history and text attachments, answered by the local model only. With `ARUARU_RFASTAPI=1` and RFastAPI installed, route matching is accelerated (31 tests pass with and without it; speed not measured). RMojo conversion is not done: `fastapi2mojo.py` stops at `import hmac`, and `dispatch.py`, `consent.py`, `convert_debug.py` do not run under `rmojo run`.
