@@ -19,6 +19,7 @@ h1,h2,h3{color:var(--a)}label input,input[type=color]{width:3rem;height:2.2rem;p
 <h2>無料で Web サイト・スマホアプリを作る / Free site and app builder</h2>
 <p id="full" hidden style="color:#b00;font-weight:bold"></p>
 <p id="notes"></p>
+<p id="warn" style="border:2px solid #b00;padding:.5rem"></p>
 <details><summary>ほかの言語 / Other languages</summary><div id="langs"></div></details>
 <p>依頼内容は運営者のパソコンで処理します。個人情報や秘密は入力しないでください。メールアドレスは保存しません。 / Requests are processed on the operator's PC; do not enter personal data or secrets. Your e-mail address is not stored.</p>
 <section id="login" hidden>
@@ -69,10 +70,11 @@ function refresh() {
 fetch("/i18n.json").then(r => r.json()).then(list => {
   $("notes").textContent = list[0].notes + " / " + list[1].notes;
   $("full").textContent = list[0].full + " / " + list[1].full;
+  $("warn").textContent = list[0].warn + " / " + list[1].warn;
   for (const l of list.slice(2)) {
     const p = document.createElement("p");
     p.dir = "auto";
-    p.textContent = l.name + ": " + l.notes + " — " + l.full;
+    p.textContent = l.name + ": " + l.warn + " — " + l.notes + " — " + l.full;
     $("langs").append(p);
   }
 });
