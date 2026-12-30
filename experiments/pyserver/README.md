@@ -63,3 +63,7 @@ uvicorn app:app --host 127.0.0.1
 ## 無料利用 / Free public use (2026-12-30)
 **日本語**: `POST /aruaru.Public/Ask` はログイン不要の作成・相談です。運営者の PC のワーカー(合言葉 `ARUARU_WORKER_TOKEN` とローカルのモデルが必要)がオンラインのときだけ動き、回数制限があります。文章を作るだけで、実行やファイル操作はしません。
 **English**: `POST /aruaru.Public/Ask` builds or answers without login. It works only while the operator's PC worker (needs `ARUARU_WORKER_TOKEN` and a local model) is online, and is rate limited. It only generates text; nothing is executed.
+
+## ログインとパソコン接続 / Login and connecting the PC (2026-12-30)
+**日本語**: SMTP(`SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM`)を設定すると、誰でも email とワンタイムパスワードで60分ログインできます(設定するまではログインなし)。管理の操作は `ARUARU_ALLOWED_EMAILS` の持ち主だけ。同時利用は `ARUARU_MAX_USERS`(既定5)まで、または PC のメモリ・VRAM が90%以上で満員。PC は `worker.py https://サーバー --name pc --device pc --llm`(合言葉 `ARUARU_WORKER_TOKEN`、ローカルのモデルが応答するときだけ作成を受ける)。
+**English**: With SMTP configured, anyone can log in for 60 minutes with an e-mail one-time password (no login until then). Owner functions are limited to `ARUARU_ALLOWED_EMAILS`. It is full at `ARUARU_MAX_USERS` (default 5) sessions or when the PC's memory or VRAM is 90% used. Connect the PC with `worker.py https://server --name pc --device pc --llm` (`ARUARU_WORKER_TOKEN`; jobs are accepted only while a local model answers).

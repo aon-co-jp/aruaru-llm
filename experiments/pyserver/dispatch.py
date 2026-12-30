@@ -21,7 +21,7 @@ class Dispatcher:
         self.jobs = {}
         self.ids = itertools.count(1)
 
-    def heartbeat(self, name, device, abilities):
+    def heartbeat(self, name, device, abilities, load=None):
         if device not in DEVICES:
             raise ValueError("unknown device")
         abilities = set(abilities)
@@ -31,7 +31,12 @@ class Dispatcher:
             abilities.clear()  # policy: heavy work goes to the PC; phones take only "light" jobs
         if device != "pc":
             abilities.discard("mining")  # mining only on the owner's own PC
-        self.workers[name] = {"device": device, "abilities": abilities, "seen": self.now()}
+        self.workers[name] = {"device": device, "abilities": abilities, "seen": self.now(), "load": dict(load or {})}
+
+    def full(self, limit=90):
+        """Every online PC is short of system memory or VRAM."""
+        pcs = [w["load"] for w in self.workers.values() if w["device"] == "pc" and self._alive(w)]
+        return bool(pcs) and all(max(p.get("memory_percent", 0), p.get("vram_percent", 0)) >= limit for p in pcs)
 
     def prefer(self, order):
         """The user chooses which devices to use and in which order."""

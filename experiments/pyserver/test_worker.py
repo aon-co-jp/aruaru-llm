@@ -15,7 +15,8 @@ def test_takes_and_reports_a_light_job(monkeypatch):
     monkeypatch.setenv("ARUARU_WORKER_TOKEN", TOKEN)
     monkeypatch.setattr(app, "work", dispatch.Dispatcher())
     client = TestClient(app.app)
-    auth.sessions["w"] = time.time() + 60
+    auth.sessions["w"] = (time.time() + 60, auth.digest("o@example.com"))
+    monkeypatch.setenv("ARUARU_ALLOWED_EMAILS", "o@example.com")
     job = client.post("/aruaru.Work/Submit", json={"kind": "light", "payload": {"task": "ping"}},
                       headers={"authorization": "Bearer w"}).json()["job_id"]
     send = lambda url, token, body: client.post(url, json=body, headers={"x-worker-token": token}).json()

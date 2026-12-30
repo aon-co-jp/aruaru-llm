@@ -27,10 +27,9 @@ def test_code_is_locked_after_five_wrong_tries(monkeypatch):
     assert auth.verify_code("b@example.com", sent[0]) is None
 
 
-def test_unknown_address_gets_no_mail(monkeypatch):
-    monkeypatch.setenv("ARUARU_ALLOWED_EMAILS", "a@example.com")
+def test_invalid_address_gets_no_mail(monkeypatch):
     sent = []
-    auth.request_code("other@example.com", send=lambda address, code: sent.append(code))
+    auth.request_code("not an address\r\nBcc: x@y.z", send=lambda address, code: sent.append(code))
     assert sent == []
 
 
@@ -50,6 +49,7 @@ def test_worker_needs_a_token(monkeypatch):
 def test_chat_keeps_history_and_attaches_text(monkeypatch):
     seen = []
     monkeypatch.setattr(auth, "valid_session", lambda token: token == "t")
+    monkeypatch.setattr(auth, "is_owner", lambda token: token == "t")
     monkeypatch.setattr(model, "chat", lambda messages: seen.append(messages) or "ok")
     body = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yes"},
                          {"role": "user", "content": "read"}], "attachments": [{"name": "a.txt", "text": "DATA"}]}
@@ -62,6 +62,7 @@ def test_chat_keeps_history_and_attaches_text(monkeypatch):
 
 def test_build_merges_files_and_rejects_unsafe_names(monkeypatch):
     monkeypatch.setattr(auth, "valid_session", lambda token: token == "t")
+    monkeypatch.setattr(auth, "is_owner", lambda token: token == "t")
     reply = "done\n=== FILE: index.html ===\n<p>hi</p>\n=== END ===\n"
     monkeypatch.setattr(model, "chat", lambda messages: reply)
     head = {"authorization": "Bearer t"}

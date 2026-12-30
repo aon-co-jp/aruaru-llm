@@ -9,27 +9,23 @@
 <p><strong>基本は、ダウンロードしてインストールしてご利用ください。</strong><br>For regular use, please download and install.<br>
 <a href="https://github.com/aon-co-jp/aruaru-llm/releases/latest">ダウンロード(Windows / Linux) / Download (Windows / Linux)</a></p>
 <h2>無料で Web サイト・スマホアプリを作る / Free site and app builder</h2>
-<p>ログイン不要。依頼内容は運営者のパソコンで処理します。個人情報や秘密は入力しないでください。 / No login. Requests are processed on the operator's PC; do not enter personal data or secrets.</p>
+<p id="full" hidden style="color:#b00;font-weight:bold"></p>
+<p id="notes"></p>
+<details><summary>ほかの言語 / Other languages</summary><div id="langs"></div></details>
+<p>依頼内容は運営者のパソコンで処理します。個人情報や秘密は入力しないでください。メールアドレスは保存しません。 / Requests are processed on the operator's PC; do not enter personal data or secrets. Your e-mail address is not stored.</p>
+<section id="login" hidden>
+<input id="email" type="email" placeholder="ID: email"><button id="send">ワンタイムパスワードを送る / Send password</button>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6桁 / 6 digits"><button id="verify">ログイン(60分) / Log in (60 min)</button>
+<p id="auth"></p>
+</section>
+<section id="use">
 <textarea id="ftask" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
 <button id="fbuild">作る・直す / Build</button> <button id="fchat">相談する / Ask</button> <a id="fzip" download="project.zip" hidden>ZIP</a>
 <pre id="freply"></pre>
 <iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
-<hr><h2>登録者用 / Members</h2>
-<section id="login">
-<input id="email" type="email" placeholder="email"><button id="send">コードを送る / Send code</button>
-<input id="code" inputmode="numeric" placeholder="6桁 / 6 digits"><button id="verify">ログイン / Log in</button>
 </section>
-<pre id="usage"></pre>
-<textarea id="task" rows="5" placeholder="作りたいもの / Task"></textarea><button id="write">コードを書く / Write code</button>
-<pre id="out"></pre>
-<hr><h2>サイト・アプリを作る / Build a site or app</h2>
-<textarea id="want" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
-<button id="build">作る・直す / Build or change</button> <a id="zip" download="project.zip" hidden>ZIP</a>
-<pre id="note"></pre>
-<pre id="log"></pre>
-<textarea id="msg" rows="3" placeholder="メッセージ / Message"></textarea>
-<input id="files" type="file" multiple><button id="talk">送る / Send</button>
 <script>
+if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname)) location.replace("https:" + location.href.slice(5));
 let token = "";
 const $ = id => document.getElementById(id);
 async function call(path, body) {
@@ -38,17 +34,29 @@ async function call(path, body) {
   if (!r.ok) throw new Error(v.detail);
   return v;
 }
-const show = e => { $("out").textContent = e.message; };
-$("send").onclick = () => call("/aruaru.Auth/RequestCode", { email: $("email").value }).then(() => { $("out").textContent = "送信を受け付けました / Requested"; }, show);
+const say = m => { $("auth").textContent = m; };
+$("send").onclick = () => call("/aruaru.Auth/RequestCode", { email: $("email").value }).then(() => say("メールをご確認ください / Check your e-mail"), e => say(e.message));
 $("verify").onclick = () => call("/aruaru.Auth/VerifyCode", { email: $("email").value, code: $("code").value }).then(v => {
   token = v.token;
-  $("login").hidden = true;
-  setInterval(() => call("/aruaru.System/Usage", {}).then(u => {
-    const p = x => x === null ? "-" : x + "%";
-    $("usage").textContent = "CPU " + p(u.cpu_percent) + "  MEM " + p(u.memory_percent) + "  GPU " + p(u.gpu_percent) + "  VRAM " + p(u.vram_percent);
-  }, show), 3000);
-}, show);
-$("write").onclick = () => call("/aruaru.Code/Write", { task: $("task").value }).then(v => { $("out").textContent = v.code; }, show);
+  say("");
+  setTimeout(() => { token = ""; say("60分が過ぎました / 60 minutes are over"); refresh(); }, 3600000);
+  refresh();
+}, e => say(e.message));
+let needLogin = false;
+function refresh() {
+  $("login").hidden = !needLogin || !!token;
+  $("use").hidden = needLogin && !token;
+}
+fetch("/i18n.json").then(r => r.json()).then(list => {
+  $("notes").textContent = list[0].notes + " / " + list[1].notes;
+  $("full").textContent = list[0].full + " / " + list[1].full;
+  for (const l of list.slice(2)) {
+    const p = document.createElement("p");
+    p.dir = "auto";
+    p.textContent = l.name + ": " + l.notes + " — " + l.full;
+    $("langs").append(p);
+  }
+});
 let files = {};
 // 画面の確認は隔離した枠の中だけ(ログインの情報は読めない)。 / Preview runs in an isolated frame.
 function preview() {
@@ -66,19 +74,8 @@ function preview() {
   $("preview").srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;
   $("preview").hidden = false;
 }
-$("build").onclick = async () => {
-  try {
-    $("note").textContent = "作成中… / Working…";
-    const v = await call("/aruaru.Project/Build", { task: $("want").value, files });
-    files = v.files;
-    $("note").textContent = v.changed.join(", ") + "\n" + v.note;
-    $("zip").href = "data:application/zip;base64," + v.zip;
-    $("zip").hidden = false;
-    preview();
-  } catch (e) { $("note").textContent = e.message; }
-};
 const PC = { true: "🟢 パソコン起動中 / PC is online", false: "⚪ パソコン停止中(作成は使えません) / PC is offline" };
-const status = () => call("/aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
+const status = () => call("/aruaru.Work/Status", {}).then(v => { $("pc").textContent = PC[v.online.pc]; $("full").hidden = !v.full; needLogin = v.login; refresh(); }, () => { $("pc").textContent = "状態を確認できません / status unknown"; });
 status();
 setInterval(status, 15000);
 async function free(mode) {
@@ -106,16 +103,5 @@ async function free(mode) {
 }
 $("fbuild").onclick = () => free("build");
 $("fchat").onclick = () => free("chat");
-const history = [];
-$("talk").onclick = async () => {
-  try {
-    const attachments = await Promise.all([...$("files").files].map(async f => ({ name: f.name, text: await f.text() })));
-    const messages = [...history, { role: "user", content: $("msg").value }];
-    const v = await call("/aruaru.Chat/Send", { messages: messages.slice(-39), attachments });
-    history.push(messages[messages.length - 1], { role: "assistant", content: v.reply });
-    $("log").textContent = history.map(m => m.role + ": " + m.content).join("\n\n");
-    $("msg").value = "";
-  } catch (e) { show(e); }
-};
 </script>
 </html>

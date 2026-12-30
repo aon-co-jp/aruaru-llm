@@ -38,6 +38,30 @@ def require_login(authorization):
         raise HTTPException(status_code=401, detail="login required")
 
 
+def require_owner(authorization):
+    require_login(authorization)
+    if not auth.is_owner(authorization.removeprefix("Bearer ")):
+        raise HTTPException(status_code=403, detail="owner only")
+
+
+FULL = "只今いっぱいで、これ以上ログイン出来ない状況で御座います / full: no more logins right now"
+
+
+def full():
+    limit = int(os.environ.get("ARUARU_MAX_USERS", "5"))
+    return auth.active() >= limit or work.full()
+
+
+def check_room(address):
+    if full() and address.strip().lower() not in auth.owners():
+        raise HTTPException(status_code=503, detail=FULL)
+
+
+@app.get("/i18n.json")
+def i18n():
+    return Response(Path(__file__).with_name("i18n.json").read_bytes(), media_type="application/json")
+
+
 @app.get("/", response_class=HTMLResponse)
 def page():
     return Path(__file__).with_name("index.html").read_text(encoding="utf-8")
@@ -45,6 +69,7 @@ def page():
 
 @app.post("/aruaru.Auth/RequestCode")
 def request_code(body: CodeRequest):
+    check_room(body.email)
     try:
         auth.request_code(body.email)
     except (KeyError, OSError):
@@ -54,6 +79,7 @@ def request_code(body: CodeRequest):
 
 @app.post("/aruaru.Auth/VerifyCode")
 def verify_code(body: VerifyRequest):
+    check_room(body.email)
     token = auth.verify_code(body.email, body.code)
     if token is None:
         raise HTTPException(status_code=401, detail="wrong or expired code")
@@ -62,13 +88,13 @@ def verify_code(body: VerifyRequest):
 
 @app.post("/aruaru.System/Usage")
 def usage(authorization: str = Header(default="")):
-    require_login(authorization)
+    require_owner(authorization)
     return monitor.usage()
 
 
 @app.post("/aruaru.Code/Write")
 def write(body: Task, authorization: str = Header(default="")):
-    require_login(authorization)
+    require_owner(authorization)
     if not body.task.strip() or len(body.task) > 20000:
         raise HTTPException(status_code=400, detail="task must be 1-20000 characters")
     try:
@@ -95,7 +121,7 @@ class Conversation(BaseModel):
 @app.post("/aruaru.Chat/Send")
 def chat(body: Conversation, authorization: str = Header(default="")):
     """ChatGPT のような会話。添付は文字のファイルだけで、データとして渡し、実行しない。"""
-    require_login(authorization)
+    require_owner(authorization)
     turns = [{"role": t.role, "content": t.content} for t in body.messages]
     size = sum(len(t["content"]) for t in turns) + sum(len(a.text) for a in body.attachments)
     if not turns or len(turns) > 40 or len(body.attachments) > 5 or size > 100_000 \
@@ -117,7 +143,7 @@ class BuildRequest(BaseModel):
 @app.post("/aruaru.Project/Build")
 def build_project(body: BuildRequest, authorization: str = Header(default="")):
     """Web サイトやスマホ用 Web アプリのファイル一式を作る(実行しない)。"""
-    require_login(authorization)
+    require_owner(authorization)
     try:
         if not body.task.strip() or len(body.task) > 20_000:
             raise ValueError("invalid task")
@@ -144,6 +170,7 @@ class Job(BaseModel):
 
 
 class Heartbeat(BaseModel):
+    load: dict[str, float] = {}
     name: str
     device: str
     abilities: list[str]
@@ -181,7 +208,9 @@ class PublicJob(BaseModel):
 
 
 @app.post("/aruaru.Public/Ask")
-def public_ask(body: PublicRequest, request: Request):
+def public_ask(body: PublicRequest, request: Request, authorization: str = Header(default="")):
+    if auth.configured():  # メールを設定するまではログインなし / no login until mail is configured
+        require_login(authorization)
     # 前段のプロキシが足した末尾の値を使う / the last entry is the one added by our own proxy
     caller = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or request.client.host
     try:
@@ -205,26 +234,26 @@ def public_result(body: PublicJob):
 
 @app.post("/aruaru.Work/SetDevices")
 def set_devices(body: Order, authorization: str = Header(default="")):
-    require_login(authorization)
+    require_owner(authorization)
     checked(lambda: work.prefer(body.order))
     return {"order": work.order}
 
 
 @app.post("/aruaru.Work/Status")
 def work_status():
-    return work.status()  # only online flags and the order: no names, jobs or addresses
+    return {**work.status(), "full": full(), "login": auth.configured()}  # only online flags and the order: no names, jobs or addresses
 
 
 @app.post("/aruaru.Work/Submit")
 def submit(body: Job, authorization: str = Header(default="")):
-    require_login(authorization)
+    require_owner(authorization)
     return {"job_id": checked(lambda: work.submit(body.kind, body.payload))}
 
 
 @app.post("/aruaru.Work/Take")
 def take(body: Heartbeat, x_worker_token: str = Header(default="")):
     require_worker(x_worker_token)
-    checked(lambda: work.heartbeat(body.name, body.device, body.abilities))
+    checked(lambda: work.heartbeat(body.name, body.device, body.abilities, body.load))
     return {"job": work.take(body.name)}
 
 
@@ -236,7 +265,7 @@ def report(body: Report, x_worker_token: str = Header(default="")):
 
 @app.post("/aruaru_llm.Llm/{method}")
 def rust_method(method: str, body: dict, authorization: str = Header(default="")):
-    require_login(authorization)
+    require_owner(authorization)
     if method not in rust_bridge.METHODS:
         raise HTTPException(status_code=404, detail="not available")
     try:

@@ -58,6 +58,46 @@ def ask_model(prompt: str) -> str:
         return str(json.loads(reply.read(1_000_000))["choices"][0]["message"]["content"])
 
 
+def pc_load() -> dict:
+    """System memory and VRAM usage in percent (what can be read). / メモリと VRAM の使用率。"""
+    load = {}
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class Status(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("used", ctypes.c_ulong)] + [
+                    (n, ctypes.c_ulonglong) for n in ("a", "b", "c", "d", "e", "f", "g")]
+
+            status = Status(length=ctypes.sizeof(Status))
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                load["memory_percent"] = float(status.used)
+        else:
+            info = dict(line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())
+            total, free = (int(info[k].split()[0]) for k in ("MemTotal", "MemAvailable"))
+            load["memory_percent"] = 100 - free * 100 / total
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=5)
+        used = [float(a) * 100 / float(b) for a, b in (row.split(",") for row in out.stdout.split("\n") if row)]
+        if used:
+            load["vram_percent"] = min(used)
+    except (OSError, ValueError, KeyError, ZeroDivisionError, subprocess.SubprocessError):
+        pass
+    return load
+
+
+def model_ready() -> bool:
+    url = os.environ.get("ARUARU_MODEL_URL", "http://127.0.0.1:11434/v1").rstrip("/")
+    if urlparse(url).hostname not in ("127.0.0.1", "localhost", "::1"):
+        return False
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+        with opener.open(url + "/models", timeout=5):
+            return True
+    except OSError:
+        return False
+
+
 class Miner:
     """Starts and stops the command the owner typed on this PC. The server can never choose the command.
     持ち主がこの PC で指定した命令だけを開始・停止する(温度と電力は open-mining が見る)。"""
@@ -130,6 +170,8 @@ def once(base: str, token: str, name: str, device: str, send=post, llm=False, mi
     """Take and finish one job. False when there is nothing to do."""
     abilities = (["model"] if llm else []) + (["mining"] if miner and miner.command else [])
     beat = {"name": name, "device": device, "abilities": abilities}
+    if device == "pc":
+        beat["load"] = pc_load()
     if not allowed():
         return False  # nothing is sent without permission
     job = send(base + "/aruaru.Work/Take", token, beat).get("job")
@@ -174,7 +216,7 @@ def main() -> None:
     print("waiting for jobs (Ctrl+C to stop)")
     while True:
         try:
-            if once(base, token, args.name, args.device, llm=args.llm, miner=miner, allowed=allowed):
+            if once(base, token, args.name, args.device, llm=args.llm and model_ready(), miner=miner, allowed=allowed):
                 continue
         except (urllib.error.URLError, OSError, ValueError) as exc:
             print(f"server not reachable: {exc}")

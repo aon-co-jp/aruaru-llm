@@ -1,0 +1,137 @@
+[
+ {
+  "name": "日本語",
+  "notes": "作者がパソコンを起動させるタイミングは、きまぐれです。ログインで60分ご利用になれます。基本は、高性能グラボ付きのハイスペックなパソコンでご利用下さい。",
+  "full": "稼働させているデバイスのシステムメモリやVRAMなどの状況から、只今いっぱいで、これ以上ログイン出来ない状況で御座います。"
+ },
+ {
+  "name": "English",
+  "notes": "The author turns the PC on whenever they feel like it. One login lasts 60 minutes. Please basically use this on a high-spec PC with a powerful graphics card.",
+  "full": "Because of the system memory and VRAM in use on the running devices, we are full and cannot accept more logins right now."
+ },
+ {
+  "name": "简体中文",
+  "notes": "作者何时开机全凭心情。登录一次可使用60分钟。基本上请使用配备高性能显卡的高配电脑。",
+  "full": "由于运行设备的系统内存和显存占用情况，目前已满，暂时无法继续登录。"
+ },
+ {
+  "name": "繁體中文",
+  "notes": "作者何時開機全憑心情。登入一次可使用60分鐘。基本上請使用配備高效能顯示卡的高規格電腦。",
+  "full": "由於運作中裝置的系統記憶體與顯示記憶體使用狀況，目前已滿，暫時無法再登入。"
+ },
+ {
+  "name": "한국어",
+  "notes": "작성자가 PC를 켜는 시점은 그때그때 다릅니다. 로그인하면 60분 동안 이용할 수 있습니다. 기본적으로 고성능 그래픽카드가 달린 고사양 PC에서 이용해 주세요.",
+  "full": "가동 중인 기기의 시스템 메모리와 VRAM 상황으로 지금은 가득 차서 더 이상 로그인할 수 없습니다."
+ },
+ {
+  "name": "Русский",
+  "notes": "Автор включает компьютер, когда ему вздумается. Один вход даёт 60 минут. Рекомендуется мощный компьютер с производительной видеокартой.",
+  "full": "Из-за загрузки оперативной и видеопамяти работающих устройств сейчас всё занято, новые входы невозможны."
+ },
+ {
+  "name": "Українська",
+  "notes": "Автор вмикає комп’ютер, коли йому заманеться. Один вхід дає 60 хвилин. Радимо потужний комп’ютер з продуктивною відеокартою.",
+  "full": "Через завантаження оперативної та відеопам’яті пристроїв зараз усе зайнято, нові входи неможливі."
+ },
+ {
+  "name": "فارسی",
+  "notes": "زمان روشن کردن رایانه توسط سازنده دلخواه است. هر ورود ۶۰ دقیقه اعتبار دارد. بهتر است از رایانه‌ای قدرتمند با کارت گرافیک قوی استفاده کنید.",
+  "full": "به دلیل وضعیت حافظه سیستم و حافظه گرافیکی دستگاه‌ها، ظرفیت پر است و فعلاً امکان ورود وجود ندارد."
+ },
+ {
+  "name": "العربية",
+  "notes": "يشغّل صاحب الموقع حاسوبه متى شاء. تسجيل الدخول صالح لمدة 60 دقيقة. يُفضّل استخدام حاسوب عالي المواصفات ببطاقة رسوميات قوية.",
+  "full": "بسبب استهلاك ذاكرة النظام وذاكرة الرسوميات في الأجهزة العاملة، السعة ممتلئة ولا يمكن تسجيل الدخول حالياً."
+ },
+ {
+  "name": "Deutsch",
+  "notes": "Wann der Autor den PC einschaltet, ist Lust und Laune. Eine Anmeldung gilt 60 Minuten. Am besten nutzen Sie einen leistungsstarken PC mit starker Grafikkarte.",
+  "full": "Wegen der Auslastung von Arbeitsspeicher und VRAM sind wir gerade voll; weitere Anmeldungen sind nicht möglich."
+ },
+ {
+  "name": "Français",
+  "notes": "L’auteur allume son PC quand bon lui semble. Une connexion dure 60 minutes. Utilisez de préférence un PC puissant avec une bonne carte graphique.",
+  "full": "En raison de la mémoire et de la VRAM utilisées, nous sommes complets : aucune nouvelle connexion pour le moment."
+ },
+ {
+  "name": "Italiano",
+  "notes": "L’autore accende il PC quando gli va. Un accesso dura 60 minuti. Si consiglia un PC potente con una buona scheda grafica.",
+  "full": "A causa della memoria e della VRAM occupate, al momento è tutto pieno e non sono possibili altri accessi."
+ },
+ {
+  "name": "Filipino",
+  "notes": "Binubuksan ng may-akda ang PC kung kailan niya gusto. 60 minuto ang bawat login. Mas mainam gumamit ng malakas na PC na may mahusay na graphics card.",
+  "full": "Dahil sa gamit na system memory at VRAM, puno na ngayon at hindi na muna makakapag-login."
+ },
+ {
+  "name": "Bahasa Melayu",
+  "notes": "Penulis menghidupkan PC mengikut kehendaknya. Satu log masuk selama 60 minit. Sebaiknya gunakan PC berspesifikasi tinggi dengan kad grafik berkuasa.",
+  "full": "Disebabkan penggunaan memori sistem dan VRAM, kini penuh dan log masuk baharu tidak dapat diterima."
+ },
+ {
+  "name": "Español",
+  "notes": "El autor enciende el PC cuando le apetece. Cada inicio de sesión dura 60 minutos. Se recomienda un PC potente con una buena tarjeta gráfica.",
+  "full": "Por el uso de memoria y VRAM de los equipos, ahora está lleno y no se admiten más inicios de sesión."
+ },
+ {
+  "name": "Português",
+  "notes": "O autor liga o PC quando lhe apetece. Cada acesso dura 60 minutos. Recomenda-se um PC potente com boa placa gráfica.",
+  "full": "Devido ao uso de memória e VRAM dos equipamentos, está lotado e não é possível entrar agora."
+ },
+ {
+  "name": "Bahasa Indonesia",
+  "notes": "Pembuat menyalakan PC sesuka hati. Satu kali masuk berlaku 60 menit. Sebaiknya gunakan PC spesifikasi tinggi dengan kartu grafis kuat.",
+  "full": "Karena pemakaian memori sistem dan VRAM, saat ini penuh dan tidak bisa menerima login lagi."
+ },
+ {
+  "name": "Tiếng Việt",
+  "notes": "Tác giả bật máy tính tùy hứng. Mỗi lần đăng nhập dùng được 60 phút. Nên dùng máy tính cấu hình cao với card đồ họa mạnh.",
+  "full": "Do bộ nhớ hệ thống và VRAM đang dùng nhiều, hiện đã đầy và chưa thể đăng nhập thêm."
+ },
+ {
+  "name": "ไทย",
+  "notes": "ผู้จัดทำเปิดคอมพิวเตอร์ตามอารมณ์ เข้าสู่ระบบหนึ่งครั้งใช้ได้ 60 นาที แนะนำให้ใช้คอมพิวเตอร์สเปกสูงที่มีการ์ดจอแรง",
+  "full": "ขณะนี้หน่วยความจำระบบและ VRAM ถูกใช้จนเต็ม จึงยังเข้าสู่ระบบเพิ่มไม่ได้"
+ },
+ {
+  "name": "हिन्दी",
+  "notes": "लेखक अपनी मर्ज़ी से कंप्यूटर चालू करता है। एक लॉगिन 60 मिनट चलता है। शक्तिशाली ग्राफ़िक्स कार्ड वाले हाई-स्पेक कंप्यूटर का उपयोग करें।",
+  "full": "सिस्टम मेमोरी और VRAM के उपयोग के कारण अभी जगह भरी है, और लॉगिन नहीं हो सकता।"
+ },
+ {
+  "name": "বাংলা",
+  "notes": "লেখক নিজের ইচ্ছামতো কম্পিউটার চালু করেন। একবার লগইনে ৬০ মিনিট ব্যবহার করা যায়। শক্তিশালী গ্রাফিক্স কার্ডযুক্ত উচ্চমানের কম্পিউটার ব্যবহার করুন।",
+  "full": "সিস্টেম মেমরি ও VRAM ব্যবহারের কারণে এখন পূর্ণ, আর লগইন করা যাচ্ছে না।"
+ },
+ {
+  "name": "Türkçe",
+  "notes": "Yazar bilgisayarı canı istediğinde açar. Bir giriş 60 dakika sürer. Güçlü ekran kartlı, yüksek donanımlı bir bilgisayar kullanmanız önerilir.",
+  "full": "Sistem belleği ve VRAM kullanımı nedeniyle şu an dolu; yeni giriş alınamıyor."
+ },
+ {
+  "name": "Nederlands",
+  "notes": "De maker zet de pc aan wanneer het hem uitkomt. Eén aanmelding duurt 60 minuten. Gebruik bij voorkeur een krachtige pc met een goede videokaart.",
+  "full": "Door het gebruik van werkgeheugen en VRAM zitten we vol; aanmelden kan nu niet."
+ },
+ {
+  "name": "Polski",
+  "notes": "Autor włącza komputer, kiedy ma ochotę. Jedno logowanie trwa 60 minut. Zalecamy wydajny komputer z mocną kartą graficzną.",
+  "full": "Z powodu zajętej pamięci systemowej i VRAM nie ma wolnych miejsc i nie można się teraz zalogować."
+ },
+ {
+  "name": "Svenska",
+  "notes": "Skaparen slår på datorn när andan faller på. En inloggning gäller i 60 minuter. Använd helst en kraftfull dator med bra grafikkort.",
+  "full": "På grund av använt arbetsminne och VRAM är det fullt just nu och inga fler kan logga in."
+ },
+ {
+  "name": "Ελληνικά",
+  "notes": "Ο δημιουργός ανοίγει τον υπολογιστή όποτε θέλει. Κάθε σύνδεση διαρκεί 60 λεπτά. Προτιμήστε ισχυρό υπολογιστή με καλή κάρτα γραφικών.",
+  "full": "Λόγω της χρήσης μνήμης και VRAM είμαστε πλήρεις και δεν γίνονται άλλες συνδέσεις."
+ },
+ {
+  "name": "עברית",
+  "notes": "בעל האתר מדליק את המחשב מתי שמתחשק לו. כל התחברות תקפה ל-60 דקות. מומלץ להשתמש במחשב חזק עם כרטיס מסך עוצמתי.",
+  "full": "בגלל ניצול הזיכרון וזיכרון הגרפיקה, כרגע מלא ואי אפשר להתחבר."
+ }
+]
