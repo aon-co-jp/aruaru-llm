@@ -1,0 +1,8 @@
+[Unit]
+Description=aruaru-llm and AI library update (verify, test, then switch)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/aruaru-llm-updater/update.py app --apply
+ExecStart=/usr/bin/python3 /opt/aruaru-llm-updater/update.py libs --apply
+Environment=ARUARU_HOME=/var/lib/aruaru-llm

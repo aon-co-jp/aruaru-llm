@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily aruaru-llm update
+[Timer]
+OnCalendar=*-*-* 06:00:00 Asia/Tokyo
+Persistent=true
+RandomizedDelaySec=900
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,13 @@
+{
+  "note": "AI libraries kept outside the Rust binary, in their own virtualenv, and called from it. Only names listed here can be installed.",
+  "libraries": [
+    {"name": "tokenizers", "use": "call", "import": "tokenizers", "enabled": true},
+    {"name": "safetensors", "use": "call", "import": "safetensors", "enabled": true},
+    {"name": "huggingface_hub", "use": "call", "import": "huggingface_hub", "enabled": true},
+    {"name": "onnxruntime", "use": "call", "import": "onnxruntime", "enabled": false},
+    {"name": "llama-cpp-python", "use": "call", "import": "llama_cpp", "enabled": false},
+    {"name": "transformers", "use": "call", "import": "transformers", "enabled": false},
+    {"name": "torch", "use": "call", "import": "torch", "enabled": false},
+    {"name": "candle", "use": "rebuild", "crate": "candle-core", "enabled": false}
+  ]
+}
