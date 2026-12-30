@@ -120,6 +120,11 @@ def set_devices(body: Order, authorization: str = Header(default="")):
     return {"order": work.order}
 
 
+@app.post("/aruaru.Work/Status")
+def work_status():
+    return work.status()  # only online flags and the order: no names, jobs or addresses
+
+
 @app.post("/aruaru.Work/Submit")
 def submit(body: Job, authorization: str = Header(default="")):
     require_login(authorization)

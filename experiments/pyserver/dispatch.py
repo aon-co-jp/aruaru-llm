@@ -52,6 +52,11 @@ class Dispatcher:
                 if w["device"] in self.order and self._alive(w) and KINDS[kind] <= w["abilities"]]
         return min(able)[0] if able else None
 
+    def status(self):
+        """Which devices are powered on and online (heard from recently), and which one to use first."""
+        online = {d: any(w["device"] == d and self._alive(w) for w in self.workers.values()) for d in DEVICES}
+        return {"online": online, "use": next((d for d in self.order if online[d]), None), "order": self.order}
+
     def take(self, name):
         """The job for this worker, or None while a better device is able to do it."""
         worker = self.workers.get(name)

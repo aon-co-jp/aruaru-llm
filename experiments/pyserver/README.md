@@ -37,3 +37,7 @@ uvicorn app:app --host 127.0.0.1
 ## runo.tokyo への配備 / Deployment at runo.tokyo
 - 日本語: `deploy/` のユニットで 127.0.0.1:8190 に常駐。`/` が aruaru-llm、知らない経路は前のサイト(`ARUARU_HOME_URL`)、前のトップは `/home`。毎朝6時に更新を確認し、試験に通った版だけに切り替える。SMTP 未設定の間はログインできない。
 - English: runs on 127.0.0.1:8190 via the units in `deploy/`. `/` is aruaru-llm, unknown paths go to the previous site (`ARUARU_HOME_URL`), its old top page is `/home`. Checks for updates daily at 06:00 and switches only if tests pass. Login is unavailable until SMTP is configured.
+
+## 端末の稼働確認 / Device status
+**日本語**: `python worker.py https://server --name mypc --device pc` を PC・スマホで動かすと、30秒ごとに稼働を知らせます。`/aruaru.Work/Status` と画面に ○× を表示し、PC → スマホ → タブレット → クラウドの順で使います。90秒連絡がなければオフライン扱いです。自動起動の設定は未実装。
+**English**: Run `python worker.py https://server --name mypc --device pc` on the PC or phone; it checks in every 30 seconds. `/aruaru.Work/Status` and the page show who is online, used in the order PC, phone, tablet, cloud. A device silent for 90 seconds counts as offline. Automatic start-up is not set up yet.

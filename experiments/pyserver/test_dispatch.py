@@ -61,3 +61,12 @@ def test_order_is_pc_phone_then_cloud():
     d.submit("light", {})
     assert d.take("cloud") is None
     assert d.take("ph") is not None
+
+
+def test_status_prefers_pc_and_falls_back_when_it_goes_offline():
+    d, clock = make()
+    assert d.status()["use"] == "pc"
+    clock.t += 100
+    d.heartbeat("ph", "phone", [])
+    assert d.status()["use"] == "phone"
+    assert not d.status()["online"]["pc"]

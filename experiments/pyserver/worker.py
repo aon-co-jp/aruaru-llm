@@ -1,4 +1,4 @@
-"""Worker for phones and tablets (Termux): takes light jobs from the server. Standard library only.
+"""Worker for the PC, phones and tablets (Termux): reports that the device is online and takes light jobs. Standard library only.
 スマホ・タブレット(Termux)用の作業プログラム。軽い仕事だけを受け取る。追加インストール不要。
 
 ARUARU_WORKER_TOKEN=... python worker.py https://server --name myphone
@@ -70,7 +70,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("server")
     parser.add_argument("--name", default="phone")
-    parser.add_argument("--device", choices=("phone", "tablet"), default="phone")
+    parser.add_argument("--device", choices=("pc", "phone", "tablet"), default="phone")
     args = parser.parse_args()
     token = os.environ.get("ARUARU_WORKER_TOKEN", "")
     if len(token) < 32:
