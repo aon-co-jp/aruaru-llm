@@ -1,0 +1,23 @@
+name: runo-desktop
+on:
+  workflow_dispatch:
+  push:
+    paths: ["desktop/runo-tokyo/**", ".github/workflows/runo-desktop.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop/runo-tokyo
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install tauri-cli --version "^2" --locked
+      - run: cargo tauri icon icon.svg
+      - run: cargo tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runo-tokyo-windows-installer
+          path: desktop/runo-tokyo/target/release/bundle/nsis/*.exe
+          retention-days: 14
