@@ -67,3 +67,7 @@ uvicorn app:app --host 127.0.0.1
 ## ログインとパソコン接続 / Login and connecting the PC (2026-12-30)
 **日本語**: SMTP(`SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM`)を設定すると、誰でも email とワンタイムパスワードで60分ログインできます(設定するまではログインなし)。管理の操作は `ARUARU_ALLOWED_EMAILS` の持ち主だけ。同時利用は `ARUARU_MAX_USERS`(既定5)まで、または PC のメモリ・VRAM が90%以上で満員。PC は `worker.py https://サーバー --name pc --device pc --llm`(合言葉 `ARUARU_WORKER_TOKEN`、ローカルのモデルが応答するときだけ作成を受ける)。
 **English**: With SMTP configured, anyone can log in for 60 minutes with an e-mail one-time password (no login until then). Owner functions are limited to `ARUARU_ALLOWED_EMAILS`. It is full at `ARUARU_MAX_USERS` (default 5) sessions or when the PC's memory or VRAM is 90% used. Connect the PC with `worker.py https://server --name pc --device pc --llm` (`ARUARU_WORKER_TOKEN`; jobs are accepted only while a local model answers).
+
+## VS Code 拡張 / VS Code extension (2026-12-30)
+**日本語**: `/download/install-vscode.bat`(Windows)または `/download/aruaru-llm.vsix`。チャット、選択範囲の相談、複数ファイル・フォルダー添付、参考資料、教室モード、名前を付けて保存・削除、確認してから書き込み。違反チェッカー(`checker.js`)が無いと動きません。チェッカーは言葉の一致による簡易確認で、著作権や違法性の完全な判定はできません。実際の VS Code では未確認。
+**English**: Install with `/download/install-vscode.bat` (Windows) or `/download/aruaru-llm.vsix`. Chat, ask about a selection, attach files and folders, reference notes, teaching mode, save/delete named projects, confirm before writing. It does not run without the checker (`checker.js`), a keyword check that cannot fully judge copyright or legality. Not yet tried in a real VS Code.

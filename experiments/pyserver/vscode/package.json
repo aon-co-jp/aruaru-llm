@@ -1,0 +1,19 @@
+{
+  "name": "aruaru-llm",
+  "displayName": "aruaru-llm",
+  "description": "AI チャットで Web・スマホアプリ・ドライバー・組み込みの開発と学習 / AI chat for building, debugging and learning",
+  "version": "0.1.0",
+  "publisher": "aon-co-jp",
+  "license": "Apache-2.0",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      { "command": "aruaru.chat", "title": "aruaru-llm: チャット / Chat" },
+      { "command": "aruaru.askSelection", "title": "aruaru-llm: 選択範囲を相談 / Ask about selection" }
+    ],
+    "menus": { "editor/context": [ { "command": "aruaru.askSelection", "group": "navigation" } ] },
+    "configuration": { "properties": { "aruaru.server": { "type": "string", "default": "https://runo.tokyo", "scope": "application" } } }
+  }
+}

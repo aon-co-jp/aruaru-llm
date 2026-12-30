@@ -1,0 +1,4 @@
+{
+ "block": ["ransomware", "keylogger", "\\bddos\\b", "phishing", "credential steal", "steal (passwords|cookies|credit)", "crack (the )?(license|licence|drm|serial|software)", "keygen", "bypass (drm|license|licence|activation)", "pirat(e|ed|ing) ", "ランサムウェア", "キーロガー", "フィッシング", "パスワードを盗", "クラック", "海賊版", "不正アクセス", "(ライセンス|認証|コピーガード)(の)?(回避|解除|突破)"],
+ "warn": ["GNU (Affero |Lesser )?General Public License", "All rights reserved", "Proprietary and confidential", "無断(転載|複製)"]
+}

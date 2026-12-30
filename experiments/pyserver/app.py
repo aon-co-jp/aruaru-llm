@@ -9,12 +9,14 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 import auth
+import checker
 import dispatch
 import model
 import project
 import public
 import monitor
 import rust_bridge
+import vsix
 
 app = FastAPI(title="aruaru-llm prototype", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -55,6 +57,18 @@ def full():
 def check_room(address):
     if full() and address.strip().lower() not in auth.owners():
         raise HTTPException(status_code=503, detail=FULL)
+
+
+@app.get("/download/aruaru-llm.vsix")
+def download_extension():
+    return Response(vsix.build(), media_type="application/octet-stream",
+                    headers={"content-disposition": "attachment; filename=aruaru-llm.vsix"})
+
+
+@app.get("/download/install-vscode.bat")
+def download_installer():
+    return Response(vsix.INSTALLER.encode(), media_type="application/octet-stream",
+                    headers={"content-disposition": "attachment; filename=install-vscode.bat"})
 
 
 @app.get("/i18n.json")
@@ -200,6 +214,9 @@ class PublicRequest(BaseModel):
     mode: str
     task: str
     files: dict[str, str] = {}
+    attachments: list[Attachment] = []
+    refs: str = ""
+    teach: bool = False
 
 
 class PublicJob(BaseModel):
@@ -213,8 +230,11 @@ def public_ask(body: PublicRequest, request: Request, authorization: str = Heade
         require_login(authorization)
     # 前段のプロキシが足した末尾の値を使う / the last entry is the one added by our own proxy
     caller = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or request.client.host
+    if checker.blocked(body.task + "\n" + body.refs):
+        raise HTTPException(status_code=403, detail="違反のおそれがある依頼は受け付けません / refused by the checker")
     try:
-        job_id, key = public.ask(work, caller, body.mode, body.task, body.files)
+        job_id, key = public.ask(work, caller, body.mode, body.task, body.files,
+                                 extra=public.extra(body.attachments, body.refs, body.teach))
     except ValueError:
         raise HTTPException(status_code=400, detail="依頼が空か長すぎます / empty or too long")
     except LookupError:

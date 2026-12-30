@@ -6,6 +6,7 @@
 <style>body{font-family:sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}input,textarea{width:100%;box-sizing:border-box;padding:.5rem;margin:.3rem 0}button{padding:.5rem 1rem}pre{white-space:pre-wrap}</style>
 <h1>aruaru-llm</h1>
 <p id="pc">確認中… / Checking…</p>
+<p><a href="/download/install-vscode.bat">VS Code 拡張のインストーラー(Windows) / VS Code extension installer</a> ・ <a href="/download/aruaru-llm.vsix">.vsix</a></p>
 <p><strong>基本は、ダウンロードしてインストールしてご利用ください。</strong><br>For regular use, please download and install.<br>
 <a href="https://github.com/aon-co-jp/aruaru-llm/releases/latest">ダウンロード(Windows / Linux) / Download (Windows / Linux)</a></p>
 <h2>無料で Web サイト・スマホアプリを作る / Free site and app builder</h2>
@@ -20,6 +21,9 @@
 </section>
 <section id="use">
 <textarea id="ftask" rows="4" placeholder="例: 買い物メモのスマホアプリ / e.g. a shopping list app"></textarea>
+<p>添付(複数ファイル・フォルダー) / Attach files or a folder: <input id="ffiles" type="file" multiple> <input id="fdir" type="file" webkitdirectory></p>
+<textarea id="frefs" rows="2" placeholder="参考の URL や資料の文章 / reference URLs or text"></textarea>
+<label><input id="fteach" type="checkbox" style="width:auto"> 教室モード / teaching mode</label><br>
 <button id="fbuild">作る・直す / Build</button> <button id="fchat">相談する / Ask</button> <a id="fzip" download="project.zip" hidden>ZIP</a>
 <pre id="freply"></pre>
 <iframe id="preview" sandbox="allow-scripts" title="preview" style="width:100%;height:24rem" hidden></iframe>
@@ -83,7 +87,9 @@ async function free(mode) {
   $("fbuild").disabled = $("fchat").disabled = true;
   try {
     out.textContent = "作成中… / Working…";
-    const job = await call("/aruaru.Public/Ask", { mode, task: $("ftask").value, files });
+    const picked = [...$("ffiles").files, ...$("fdir").files].filter(f => f.size <= 15000 && !/(^|\/)\.|\.(pem|key|pfx)$|node_modules/i.test(f.webkitRelativePath || f.name)).slice(0, 20);
+    const attachments = await Promise.all(picked.map(async f => ({ name: f.webkitRelativePath || f.name, text: await f.text() })));
+    const job = await call("/aruaru.Public/Ask", { mode, task: $("ftask").value, files, attachments, refs: $("frefs").value, teach: $("fteach").checked });
     let v;
     for (let i = 0; i < 300; i++) {
       await new Promise(done => setTimeout(done, 3000));
