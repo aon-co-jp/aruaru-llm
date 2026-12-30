@@ -32,3 +32,25 @@ def test_never_runs_payload_and_requires_https():
     with pytest.raises(ValueError):
         worker.check_url("http://example.com")
     assert worker.check_url("https://example.com/") == "https://example.com"
+
+
+def test_llm_and_mining_only_on_an_opted_in_pc():
+    calls = []
+
+    class Process:
+        def poll(self):
+            return None
+
+    miner = worker.Miner("open-mining run -- miner", start=lambda c: calls.append(c) or Process())
+    job = {"kind": "mining", "payload": {"task": "start", "command": "evil"}}
+    assert miner.handle("status") == (True, "stopped")
+    assert worker.handle(job, miner=miner)[0] and calls == [["open-mining", "run", "--", "miner"]]
+    assert not worker.handle(job)[0]
+    assert not worker.handle({"kind": "llm", "payload": {"prompt": "x"}})[0]
+    with pytest.raises(ValueError):
+        worker.Miner("sh -c x")
+    d = dispatch.Dispatcher()
+    d.heartbeat("ph", "phone", ["mining", "model"])
+    d.heartbeat("tab", "tablet", ["mining"])
+    d.submit("mining", {})
+    assert d.take("ph") is None and d.take("tab") is None

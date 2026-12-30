@@ -7,7 +7,8 @@ import time
 
 DEVICES = ("pc", "phone", "tablet", "vps")
 KINDS = {"code": {"model"}, "test": {"python"}, "autodebug": {"python", "git"},
-         "rust-build": {"rust"}, "light": set()}
+         "rust-build": {"rust"}, "light": set(),
+         "llm": {"model"}, "mining": {"mining"}}
 ALIVE = 90
 LEASE = 1800
 
@@ -28,6 +29,8 @@ class Dispatcher:
             abilities.discard("rust")  # policy: never build Rust on the VPS
         if device == "phone":
             abilities.clear()  # policy: heavy work goes to the PC; phones take only "light" jobs
+        if device != "pc":
+            abilities.discard("mining")  # mining only on the owner's own PC
         self.workers[name] = {"device": device, "abilities": abilities, "seen": self.now()}
 
     def prefer(self, order):

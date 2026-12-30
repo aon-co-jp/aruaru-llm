@@ -44,3 +44,6 @@ uvicorn app:app --host 127.0.0.1
 
 **同時分散(2026-12-30)**: 1台は一度に1件。PC が作業中なら、次の仕事はスマホ→タブレット→クラウドが同時に受け持つ。
 **Simultaneous (2026-12-30)**: one job per worker at a time; while the PC is busy, the phone, then tablet, then cloud take the next job.
+
+**LLM とマイニング(2026-12-30)**: PC の worker を `--llm` で起動すると `llm` の仕事をこの PC のモデルだけで処理。`--miner-command "open-mining run -- <マイナー> ..."` を持ち主が指定した PC だけが `mining`(start/stop/status)を受ける。命令はサーバーから変えられない。スマホ・タブレット・ウェブの訪問者はマイニングしない。実モデル・実マイナーでは未試験。
+**LLM and mining**: start the PC worker with `--llm` to answer `llm` jobs with the local model only. Only a PC whose owner passed `--miner-command "open-mining run -- <miner> ..."` takes `mining` jobs (start/stop/status); the server cannot change the command. Phones, tablets and web visitors never mine. Not yet tried with a real model or miner.
